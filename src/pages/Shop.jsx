@@ -136,7 +136,7 @@ export default function Shop() {
       <div className="container-luxe pt-6 pb-24">
         <div className="mb-8 flex items-center justify-between gap-4">
           <p className="text-xs text-espresso/70" aria-live="polite">
-            {state.loading ? 'Loading…' : `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}`}
+            {state.loading ? 'Loading' : `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}`}
             {q && !state.loading && (
               <button type="button" onClick={() => setParam('q', null)} className="ml-3 inline-flex items-center gap-1 underline decoration-champagne underline-offset-4">
                 Clear search <X size={12} aria-hidden />
@@ -169,13 +169,13 @@ export default function Shop() {
           q || category || view === 'sale' ? (
             <EmptyState
               title={q ? `Nothing found for “${q}”` : view === 'sale' ? 'No pieces on sale right now' : `No ${category.title.toLowerCase()} just yet`}
-              message={q ? 'Try a different word, or browse the full collection.' : 'New pieces land regularly — please check back soon.'}
+              message={q ? 'Try a different word, or browse the full collection.' : 'We add new pieces often, so please check back soon.'}
               action={{ label: 'Browse all clothing', to: '/shop' }}
             />
           ) : (
             <EmptyState
               title="The new collection is arriving"
-              message="Our edit is being carefully curated. New pieces will appear here the moment they land."
+              message="We’re adding new pieces right now. They’ll show up here as soon as they’re ready."
               action={{ label: 'Join the list', to: '/#newsletter' }}
             />
           )

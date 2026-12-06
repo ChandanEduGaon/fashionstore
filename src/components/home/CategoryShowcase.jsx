@@ -38,7 +38,7 @@ export default function CategoryShowcase() {
   return (
     <section className="py-20 lg:py-28" aria-labelledby="categories-title" id="categories">
       <div className="container-luxe">
-        <SectionHeading eyebrow="Shop by category" title={<span id="categories-title">The Wardrobe, Edited</span>} action={{ label: 'View all', to: '/collections' }} />
+        <SectionHeading eyebrow="Shop by category" title={<span id="categories-title">What are you looking for?</span>} action={{ label: 'View all', to: '/collections' }} />
       </div>
 
       {/* Mobile & tablet: swipeable rail */}

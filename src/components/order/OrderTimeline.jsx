@@ -5,7 +5,7 @@ const DAY = 86_400_000
 const fmtDay = (v) => new Date(v).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
 const fmtTime = (v) => new Date(v).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 
-/** Shopper-facing delivery estimate: 7–8 days after the order ships. */
+/** Shopper-facing delivery estimate: 7 to 8 days after the order ships. */
 function estimate(tracking) {
   const [, shipped, outForDelivery, delivered] = tracking.steps
   if (delivered.done) return delivered.at ? `Delivered on ${fmtDay(delivered.at)}` : 'Delivered'
@@ -18,7 +18,7 @@ function estimate(tracking) {
     const from = new Date(shipped.at).getTime()
     return `Expected between ${fmtDay(from + 7 * DAY)} and ${fmtDay(from + 8 * DAY)}`
   }
-  return 'Delivery expected within 7–8 days after your order ships'
+  return 'Delivery expected within 7 to 8 days after your order ships'
 }
 
 /** Ordered → Shipped → Out for delivery → Delivered. Vertical on phones, horizontal from sm. */
@@ -59,7 +59,7 @@ export default function OrderTimeline({ tracking }) {
               <div className="pt-1 sm:pt-0">
                 <p className={`text-sm ${s.done ? 'font-medium text-espresso' : 'text-espresso/60'}`}>
                   {s.label}
-                  <span className="sr-only">{s.done ? ' — done' : ' — pending'}</span>
+                  <span className="sr-only">{s.done ? ', done' : ', pending'}</span>
                 </p>
                 {s.done && s.at ? (
                   <p className="mt-1 text-xs text-espresso/70 tabular-nums">

@@ -83,7 +83,7 @@ export default function Login() {
           <h1 className="mt-4 font-serif text-5xl leading-none">{step === 'email' ? 'Sign in' : 'Enter your code'}</h1>
           <p className="mx-auto mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-espresso/75">
             {step === 'email' ? (
-              'No password needed — we’ll email you a one-time code. New here? Your account is created automatically.'
+              'No password needed. We’ll email you a one-time code. New here? We’ll create your account automatically.'
             ) : (
               <>
                 We sent a 6-digit code to <span className="font-medium text-espresso">{email.trim()}</span>. It expires in 10 minutes.

@@ -40,7 +40,7 @@ export default function Footer() {
         <div className="md:col-span-5">
           <Logo light align="start" />
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-ivory/75">
-            Considered womenswear for the modern woman — pieces chosen for their ease, their quality and their quiet confidence.
+            Women’s clothing for real life. Dresses, kurtas, co-ords and tops picked for comfort, quality and a fit you’ll feel good in.
           </p>
           <ul className="mt-8 flex gap-6">
             {SOCIAL.map((s) => (

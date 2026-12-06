@@ -35,12 +35,12 @@ export default function FeaturedCollection() {
           </Reveal>
           <Reveal delay={0.1}>
             <h2 id="featured-title" className="mt-6 font-serif text-[2.75rem] leading-[1] sm:text-6xl lg:text-[4.5rem]">
-              Effortless Elegance, <em className="italic">Everyday.</em>
+              Easy to wear, <em className="italic">every day.</em>
             </h2>
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-7 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-              Relaxed tailoring, soft shirting and easy layers in a palette of ivory and warm neutrals. Pieces designed to be reached for again and again — and never feel ordinary.
+              Relaxed shirts, soft trousers and light layers in ivory and warm neutral shades. The kind of clothes you keep reaching for, and still feel good in.
             </p>
           </Reveal>
           <Reveal delay={0.3} className="mt-10 flex flex-wrap items-center gap-8">

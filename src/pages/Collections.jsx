@@ -12,10 +12,10 @@ export default function Collections() {
       <header className="container-luxe pt-12 pb-14 text-center lg:pt-16 lg:pb-20">
         <p className="label text-espresso/70">The Collections</p>
         <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl lg:text-7xl">
-          Edited <em className="italic">with intent.</em>
+          Shop by <em className="italic">style.</em>
         </h1>
         <p className="mx-auto mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-          Five wardrobes, one point of view. Explore each edit and find the pieces that feel like yours.
+          Five collections to browse. Pick one and find something that feels like you.
         </p>
       </header>
 

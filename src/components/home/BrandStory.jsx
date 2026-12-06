@@ -4,9 +4,9 @@ import Reveal from '../ui/Reveal'
 import { MEDIA } from '../../lib/media'
 
 const PILLARS = [
-  { title: 'Considered quality', text: 'Fabrics and finishes chosen for how they feel, and how they last.' },
-  { title: 'Confident fit', text: 'Silhouettes that flatter without effort — easy to wear, easy to love.' },
-  { title: 'Contemporary femininity', text: 'Heritage craft and modern lines, side by side in one wardrobe.' },
+  { title: 'Good fabric', text: 'We pick fabrics that feel soft on the skin and still look good after many washes.' },
+  { title: 'A fit you’ll like', text: 'Flattering shapes that are easy to wear all day long.' },
+  { title: 'Traditional and modern', text: 'Handwork and embroidery next to clean, modern cuts. Wear whatever suits the day.' },
 ]
 
 export default function BrandStory() {
@@ -26,7 +26,7 @@ export default function BrandStory() {
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-7 max-w-lg text-[0.9375rem] leading-relaxed text-ivory/75">
-              Ivana’s Store began with a simple belief: that beautiful clothing shouldn’t be reserved for special occasions. We seek out pieces with quiet character — the dress you reach for on a Tuesday, the kurta you wear to every celebration — and bring them together in one thoughtfully edited wardrobe.
+              Ivana’s Store started with a simple thought: nice clothes shouldn’t sit in the cupboard waiting for a special day. We look for pieces you’ll actually wear, like the dress you put on for a normal Tuesday or the kurta you wear to every family function, and we bring them together in one place.
             </p>
           </Reveal>
           <dl className="mt-12 grid gap-8 border-t border-ivory/15 pt-10 sm:grid-cols-3">

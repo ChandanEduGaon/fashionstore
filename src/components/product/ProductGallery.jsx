@@ -21,7 +21,7 @@ export default function ProductGallery({ images, name }) {
       <div className="relative -mx-5 sm:-mx-8 lg:hidden">
         <div ref={railRef} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
           {list.map((sources, i) => (
-            <ProductImage key={i} sources={sources} alt={`${name} — image ${i + 1}`} loading={i < 2 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'low'} className="aspect-[3/4] w-full shrink-0 snap-center" />
+            <ProductImage key={i} sources={sources} alt={`${name}, image ${i + 1}`} loading={i < 2 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'low'} className="aspect-[3/4] w-full shrink-0 snap-center" />
           ))}
         </div>
         {list.length > 1 && (
@@ -53,7 +53,7 @@ export default function ProductGallery({ images, name }) {
         <div className="relative">
           {list.map((sources, i) => (
             <div key={i} className={`transition-opacity duration-700 ${i === active ? 'relative opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`} aria-hidden={i !== active}>
-              <ProductImage sources={sources} alt={`${name} — image ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} className="aspect-[3/4]" />
+              <ProductImage sources={sources} alt={`${name}, image ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} className="aspect-[3/4]" />
             </div>
           ))}
         </div>

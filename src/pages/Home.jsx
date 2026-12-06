@@ -25,7 +25,7 @@ export default function Home() {
           id="new-arrivals"
           eyebrow="Just in"
           title="New Arrivals"
-          description="The latest additions to the edit — fresh silhouettes, considered details."
+          description="Just in. The newest pieces in the store."
           catalog={catalog}
           select={byNewest}
           limit={8}
@@ -38,7 +38,7 @@ export default function Home() {
           id="best-sellers"
           eyebrow="Most loved"
           title="Best Sellers"
-          description="The pieces our customers return to, ranked by reviews and ratings."
+          description="Our customers’ favourites, based on reviews and ratings."
           catalog={catalog}
           select={byPopularity}
           limit={10}

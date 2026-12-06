@@ -21,19 +21,19 @@ export default function Newsletter() {
     <section id="newsletter" className="scroll-mt-24 py-20 lg:py-28" aria-labelledby="newsletter-title">
       <Reveal className="container-luxe flex flex-col items-center text-center">
         <span className="mb-8 h-12 w-px bg-champagne" aria-hidden />
-        <p className="label text-espresso/70">The Journal</p>
+        <p className="label text-espresso/70">Newsletter</p>
         <h2 id="newsletter-title" className="mt-5 max-w-2xl font-serif text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-6xl">
           Be the first to <em className="italic">know.</em>
         </h2>
         <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-          New arrivals, private previews and styling notes — delivered with restraint, never more than we’d want ourselves.
+          Hear about new arrivals and offers before anyone else. We only email when we have something worth sharing.
         </p>
 
         <div className="mt-10 w-full max-w-lg">
           <AnimatePresence mode="wait">
             {status === 'done' ? (
               <motion.p key="done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="font-serif text-2xl" role="status">
-                Thank you — sign-ups open very soon.
+                Thank you! Sign-ups open very soon.
               </motion.p>
             ) : (
               <motion.form key="form" onSubmit={submit} exit={{ opacity: 0 }} noValidate>

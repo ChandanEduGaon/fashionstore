@@ -4,6 +4,6 @@ const BASE = 'Ivana’s Store'
 
 export function useDocumentTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} — ${BASE}` : `${BASE} — Considered Womenswear`
+    document.title = title ? `${title} | ${BASE}` : `${BASE} | Women’s Clothing Online`
   }, [title])
 }

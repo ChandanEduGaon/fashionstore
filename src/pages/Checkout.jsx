@@ -284,7 +284,7 @@ export default function Checkout() {
                         return (
                           <li key={u.key} className="flex items-start justify-between gap-3">
                             <span>
-                              <span className="font-medium">{line?.product.name || 'An item'}</span> — {u.reason}
+                              <span className="font-medium">{line?.product.name || 'An item'}</span>: {u.reason}
                             </span>
                             {line && (
                               <button type="button" onClick={() => removeFromCart(line.key)} className="shrink-0 underline underline-offset-4">
@@ -387,7 +387,7 @@ export default function Checkout() {
                   )}
                   <div className="flex justify-between">
                     <dt className="text-espresso/75">Shipping</dt>
-                    <dd className="tabular-nums">{q.shippingPaise ? rupees(q.shippingPaise) : 'Complimentary'}</dd>
+                    <dd className="tabular-nums">{q.shippingPaise ? rupees(q.shippingPaise) : 'Free'}</dd>
                   </div>
                   {q.shippingPaise > 0 && q.freeShippingThresholdPaise > q.subtotalPaise && (
                     <p className="text-xs text-espresso/70">Add {rupees(q.freeShippingThresholdPaise - q.subtotalPaise)} more for complimentary shipping.</p>
@@ -402,7 +402,7 @@ export default function Checkout() {
                 {q.lines.length > 0 && (
                   <p className="mt-5 flex items-start gap-2.5 bg-espresso/[0.03] px-4 py-3 text-xs leading-relaxed text-espresso/85">
                     <Truck size={15} strokeWidth={1.4} className="mt-px shrink-0 text-champagne" aria-hidden />
-                    <span>Delivery expected within 7–8 days after your order ships.</span>
+                    <span>Delivery expected within 7 to 8 days after your order ships.</span>
                   </p>
                 )}
 

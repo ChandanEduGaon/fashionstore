@@ -17,15 +17,15 @@ const MAX_POLLS = 10
 
 const COPY = {
   paid: { icon: Check, eyebrow: 'Order confirmed', title: 'Thank you.', text: 'Your payment was successful and your order is confirmed. A summary is below and in your account.' },
-  pending: { icon: Clock, eyebrow: 'Confirming payment', title: 'Almost there…', text: 'We’re confirming your payment with the bank. This usually takes a few seconds.' },
-  failed: { icon: X, eyebrow: 'Payment not completed', title: 'Payment didn’t go through', text: 'The payment wasn’t completed. Your bag is saved — you can try again.' },
-  cancelled: { icon: X, eyebrow: 'Payment not completed', title: 'Payment couldn’t start', text: 'We couldn’t start the payment, so nothing was charged. Your bag is saved — please try again in a moment.' },
-  expired: { icon: X, eyebrow: 'Session expired', title: 'Payment session expired', text: 'This payment link has expired. Your bag is saved — please check out again.' },
+  pending: { icon: Clock, eyebrow: 'Confirming payment', title: 'Almost there', text: 'We’re confirming your payment with the bank. This usually takes a few seconds.' },
+  failed: { icon: X, eyebrow: 'Payment not completed', title: 'Payment didn’t go through', text: 'The payment wasn’t completed. Your bag is saved, so you can try again.' },
+  cancelled: { icon: X, eyebrow: 'Payment not completed', title: 'Payment couldn’t start', text: 'We couldn’t start the payment, so nothing was charged. Your bag is saved. Please try again in a moment.' },
+  expired: { icon: X, eyebrow: 'Session expired', title: 'Payment session expired', text: 'This payment link has expired. Your bag is saved. Please check out again.' },
 }
 
 // Paid orders viewed from the account show where the parcel is.
 const STAGE_COPY = {
-  shipped: { eyebrow: 'Shipped', title: 'On its way.', text: 'Your order has left our studio and is with the courier.' },
+  shipped: { eyebrow: 'Shipped', title: 'On its way.', text: 'Your order is packed and on its way with the courier.' },
   out_for_delivery: { eyebrow: 'Out for delivery', title: 'Arriving today.', text: 'Your order is out for delivery and should reach you today.' },
   delivered: { eyebrow: 'Delivered', title: 'Delivered.', text: 'Your order has been delivered. We hope you love it.' },
 }
@@ -182,7 +182,7 @@ export default function Order() {
             )}
             <div className="flex justify-between">
               <dt className="text-espresso/75">Shipping</dt>
-              <dd className="tabular-nums">{o.shippingPaise ? rupees(o.shippingPaise) : 'Complimentary'}</dd>
+              <dd className="tabular-nums">{o.shippingPaise ? rupees(o.shippingPaise) : 'Free'}</dd>
             </div>
             <div className="flex items-baseline justify-between pt-2">
               <dt className="label">{o.status === 'paid' ? 'Paid' : 'Total'}</dt>

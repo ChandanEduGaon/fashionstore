@@ -26,7 +26,7 @@ export default function ProductShowcase({ id, eyebrow, title, description, actio
       <div className="container-luxe">
         <SectionHeading eyebrow={eyebrow} title={title} description={description} action={products.length ? action : undefined} />
         {loading && <ProductGridSkeleton count={4} />}
-        {error && <ErrorState title="Our collection is momentarily unavailable" message={error.message} onRetry={reload} />}
+        {error && <ErrorState title="We can’t show the collection right now" message={error.message} onRetry={reload} />}
         {!loading && !error && layout === 'grid' && <ProductGrid products={products} priorityCount={4} />}
       </div>
 

@@ -54,7 +54,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
       setStatus('idle')
     } catch (err) {
       if (err?.name === 'AbortError') return
-      setMessage(err?.isNotFound ? 'No longer available' : 'Couldn’t add — try again')
+      setMessage(err?.isNotFound ? 'No longer available' : 'Couldn’t add. Try again.')
       setStatus('error')
     }
   }
@@ -64,7 +64,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
     setStatus('idle')
   }
 
-  const label = [product.brand, product.name].filter(Boolean).join(' — ')
+  const label = [product.brand, product.name].filter(Boolean).join(', ')
 
   return (
     <motion.article

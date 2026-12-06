@@ -19,7 +19,7 @@ export default function CatalogComingSoon() {
               The new collection <em className="italic">is arriving.</em>
             </h2>
             <p className="mt-6 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-              Our edit is being carefully curated. New pieces will appear here the moment they land — join the list to see them first.
+              We’re adding new pieces right now, and they’ll show up here as soon as they’re ready. Join the list and we’ll tell you first.
             </p>
             <a href="#newsletter" className="btn-primary mt-9">
               Be the first to know

@@ -56,7 +56,7 @@ export default function Product() {
         {error.isNotFound ? (
           <EmptyState
             title="This piece is no longer available"
-            message="It may have sold out or been removed from the collection. Discover what’s new instead."
+            message="It may have sold out or been taken down. Have a look at what’s new instead."
             action={{ label: 'Shop new arrivals', to: '/shop?view=new' }}
           />
         ) : (
@@ -268,7 +268,7 @@ export default function Product() {
                             <tr key={s.label} className={size === s.label ? 'bg-espresso/[0.04]' : ''}>
                               <th scope="row" className="py-2 pr-4 font-medium">{s.label}</th>
                               {guideColumns.map((c) => (
-                                <td key={c} className="py-2 pr-4 text-espresso/80">{s.measurements.find((m) => m.name === c)?.value ?? '—'}</td>
+                                <td key={c} className="py-2 pr-4 text-espresso/80">{s.measurements.find((m) => m.name === c)?.value ?? '-'}</td>
                               ))}
                             </tr>
                           ))}

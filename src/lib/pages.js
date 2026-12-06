@@ -8,8 +8,8 @@ export const PAGES = {
     title: 'Our Story',
     intro: 'Ivana’s Store was founded on a simple idea: that beautiful clothing should be part of everyday life, not saved for someday.',
     sections: [
-      ['A considered edit', 'We bring together dresses, refined separates, co-ord sets and heritage ethnic wear in one thoughtfully curated wardrobe. Every piece is chosen for its ease, its character and the confidence it gives the woman who wears it.'],
-      ['Contemporary femininity', 'Our point of view is modern and feminine without being fussy — silhouettes that move with you, fabrics that feel good on the skin, and details that reward a second look.'],
+      ['What we sell', 'Dresses, tops, co-ord sets and ethnic wear, all in one place. We choose every piece for comfort, quality and how good it makes you feel.'],
+      ['Our style', 'Modern and feminine, but never fussy. Clothes that are easy to move in, fabrics that feel nice, and small details you notice the second time you look.'],
       ['Be updated with trends', 'Fashion moves quickly. We keep our collection fresh so you can discover what’s new without ever losing sight of what suits you.'],
     ],
   },

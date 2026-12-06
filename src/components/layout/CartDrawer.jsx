@@ -30,7 +30,7 @@ export default function CartDrawer() {
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
           <span className="mb-6 h-10 w-px bg-champagne" aria-hidden />
           <p className="font-serif text-3xl">Your bag is empty</p>
-          <p className="mt-3 text-sm text-espresso/70">Discover pieces made to be lived in.</p>
+          <p className="mt-3 text-sm text-espresso/70">Clothes made for everyday life.</p>
           <Link to="/shop?view=new" onClick={close} className="btn-primary mt-8">
             Shop new arrivals
           </Link>
@@ -44,7 +44,7 @@ export default function CartDrawer() {
                   You’re <span className="font-medium text-espresso">{formatPrice(remaining)}</span> away from complimentary shipping
                 </>
               ) : (
-                'You’ve unlocked complimentary shipping'
+                'Your order ships free'
               )}
             </p>
             <div className="mt-3 h-px bg-espresso/10">

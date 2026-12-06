@@ -23,19 +23,19 @@ export default function Hero() {
         <div className="relative z-10 lg:col-span-5 lg:pr-4">
           <motion.p {...rise(0.1)} className="label flex items-center gap-3 text-espresso/70">
             <span className="h-px w-10 bg-champagne" aria-hidden />
-            The Winter Edit · 2026
+            New for Winter 2026
           </motion.p>
           <motion.h1
             id="hero-title"
             {...rise(0.2)}
             className="mt-6 font-serif text-[3.25rem] leading-[0.95] font-normal tracking-[-0.01em] sm:text-7xl lg:text-[5.25rem] xl:text-[6rem]"
           >
-            Quiet confidence,
+            Clothes you’ll
             <br />
-            <em className="font-normal italic">beautifully</em> worn.
+            <em className="font-normal italic">love</em> to wear.
           </motion.h1>
           <motion.p {...rise(0.35)} className="mt-7 max-w-sm text-[0.9375rem] leading-relaxed text-espresso/75">
-            Fluid dresses, refined separates and heritage silhouettes — an edit of pieces made to move with you, from first light to late evening.
+            Dresses, kurtas, co-ord sets and everyday tops. Comfortable pieces that look just as good at work as they do at dinner.
           </motion.p>
           <motion.div {...rise(0.5)} className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link to="/shop?view=new" className="btn-primary">
@@ -47,8 +47,8 @@ export default function Hero() {
           </motion.div>
           <motion.dl {...rise(0.65)} className="mt-14 hidden grid-cols-3 gap-6 border-t border-champagne/50 pt-6 lg:grid">
             {[
-              ['Dresses', 'Fluid forms'],
-              ['Ethnic', 'Heritage edit'],
+              ['Dresses', 'Day to night'],
+              ['Ethnic', 'Kurtas & sarees'],
               ['Co-ords', 'Matched sets'],
             ].map(([t, d]) => (
               <div key={t}>
@@ -91,7 +91,7 @@ export default function Hero() {
             {...rise(1)}
             className="label mt-4 flex items-center justify-between text-[0.625rem] text-espresso/70 sm:ml-[12%] lg:ml-[14%]"
           >
-            <span>Look 01 — The Ivory Blazer</span>
+            <span>Look 01: The ivory blazer</span>
             <span className="tabular-nums">01 / 05</span>
           </motion.p>
         </div>
