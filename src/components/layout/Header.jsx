@@ -1,0 +1,174 @@
+import { useCallback, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import Logo from '../ui/Logo'
+import Drawer from './Drawer'
+import SearchOverlay from './SearchOverlay'
+import { NAV_LINKS } from '../../lib/nav'
+import { CATEGORIES } from '../../lib/categories'
+import { useStore } from '../../context/StoreContext'
+
+function useIsActive() {
+  const { pathname, search } = useLocation()
+  return (to) => {
+    const [path, query = ''] = to.split('?')
+    if (path !== pathname) return false
+    const want = new URLSearchParams(query)
+    const have = new URLSearchParams(search)
+    if (!query) return !have.get('view') && !have.get('category') && !have.get('q')
+    return [...want].every(([k, v]) => have.get(k) === v)
+  }
+}
+
+function IconButton({ label, onClick, to, children, badge, className = '' }) {
+  const classes = `relative flex h-11 w-11 items-center justify-center text-espresso transition-opacity hover:opacity-60 ${className}`
+  const content = (
+    <>
+      {children}
+      {badge > 0 && (
+        <span className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[0.5625rem] font-medium text-ivory tabular-nums">
+          {badge}
+        </span>
+      )}
+    </>
+  )
+  return to ? (
+    <Link to={to} aria-label={label} className={classes}>
+      {content}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} aria-label={label} className={classes}>
+      {content}
+    </button>
+  )
+}
+
+export default function Header() {
+  const { cartCount, setCartOpen, wishlist } = useStore()
+  const [hidden, setHidden] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const isActive = useIsActive()
+  const { scrollY } = useScroll()
+
+  // Subtle sticky behaviour: tuck away on scroll down, return on scroll up.
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0
+    setScrolled(y > 8)
+    setHidden(y > 240 && y > prev)
+  })
+
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
+  const iconProps = { size: 19, strokeWidth: 1.3 }
+
+  return (
+    <>
+      <motion.header
+        animate={{ y: hidden && !menuOpen ? '-100%' : '0%' }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className={`sticky top-0 z-40 bg-ivory/95 backdrop-blur-md transition-[border-color] duration-500 ${
+          scrolled ? 'border-b border-champagne/40' : 'border-b border-transparent'
+        }`}
+      >
+        <div className="container-luxe grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-[4.5rem]">
+          <div className="-ml-3 flex items-center">
+            <IconButton label="Open menu" onClick={() => setMenuOpen(true)} className="lg:hidden">
+              <Menu {...iconProps} />
+            </IconButton>
+            <IconButton label="Search" onClick={() => setSearchOpen(true)}>
+              <Search {...iconProps} />
+            </IconButton>
+          </div>
+
+          <Logo />
+
+          <div className="-mr-3 flex items-center justify-end">
+            <IconButton label="Account" to="/account" className="hidden sm:flex">
+              <User {...iconProps} />
+            </IconButton>
+            <IconButton label={`Wishlist (${wishlist.length})`} to="/wishlist" badge={wishlist.length}>
+              <Heart {...iconProps} />
+            </IconButton>
+            <IconButton label={`Shopping bag (${cartCount} items)`} onClick={() => setCartOpen(true)} badge={cartCount}>
+              <ShoppingBag {...iconProps} />
+            </IconButton>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" className="hidden lg:block">
+          <ul className="flex items-center justify-center gap-10 pb-4">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.to)
+              return (
+                <li key={link.label} className="relative">
+                  <Link to={link.to} className="label link-underline py-1 text-espresso" aria-current={active ? 'page' : undefined}>
+                    {link.label}
+                  </Link>
+                  {active && (
+                    <motion.span layoutId="nav-active" className="absolute -bottom-1 left-0 h-px w-full bg-champagne" transition={{ duration: 0.4 }} />
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      </motion.header>
+
+      {/* Mobile navigation drawer */}
+      <Drawer open={menuOpen} onClose={closeMenu} side="left" label="Menu">
+        <div className="flex h-16 items-center justify-between border-b border-champagne/40 px-5">
+          <Logo onClick={closeMenu} />
+          <button type="button" onClick={closeMenu} aria-label="Close menu" className="-mr-2 p-2">
+            <X size={20} strokeWidth={1.25} />
+          </button>
+        </div>
+        <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-5 py-8">
+          <ul className="space-y-1">
+            {NAV_LINKS.map((link, i) => (
+              <motion.li
+                key={link.label}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 + i * 0.05, duration: 0.5 }}
+              >
+                <Link
+                  to={link.to}
+                  onClick={closeMenu}
+                  className={`flex min-h-12 items-center justify-between font-serif text-[1.75rem] ${isActive(link.to) ? 'text-espresso' : 'text-espresso/80'}`}
+                >
+                  {link.label}
+                  {isActive(link.to) && <span className="h-px w-8 bg-champagne" aria-hidden />}
+                </Link>
+              </motion.li>
+            ))}
+          </ul>
+          <div className="mt-10 border-t border-champagne/40 pt-8">
+            <p className="label mb-4 text-espresso/70">Shop by category</p>
+            <ul className="grid grid-cols-2 gap-y-3">
+              {CATEGORIES.map((c) => (
+                <li key={c.slug}>
+                  <Link to={`/shop?category=${c.slug}`} onClick={closeMenu} className="text-sm">
+                    {c.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+        <div className="grid grid-cols-2 border-t border-champagne/40">
+          <Link to="/account" onClick={closeMenu} className="label flex min-h-14 items-center justify-center gap-2 border-r border-champagne/40">
+            <User size={16} strokeWidth={1.3} /> Account
+          </Link>
+          <Link to="/wishlist" onClick={closeMenu} className="label flex min-h-14 items-center justify-center gap-2">
+            <Heart size={16} strokeWidth={1.3} /> Wishlist
+          </Link>
+        </div>
+      </Drawer>
+
+      <SearchOverlay open={searchOpen} onClose={closeSearch} />
+    </>
+  )
+}
