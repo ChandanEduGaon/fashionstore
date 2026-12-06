@@ -1,7 +1,7 @@
 /**
  * Client for your store backend (see api-doc.md, "Store backend API").
- * VITE_BACKEND_URL = backend origin, e.g. https://api.your-domain.com.
- * Leave empty when the backend is served on the same origin as the site.
+ * Normally VITE_BACKEND_URL is empty: requests go to /api on the site's own domain
+ * (https://www.ivanas.store), which vercel.json / vite.config.js forward to the backend.
  */
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/+$/, '')
 

@@ -2,6 +2,8 @@
 
 React · Vite · Tailwind CSS v4 · Framer Motion · Lucide · React Router
 
+Live site: **https://www.ivanas.store** (hosted on Vercel).
+
 This repository is the **frontend only**. Login, checkout and orders are handled by your own backend, which must implement the API in [`api-doc.md`](./api-doc.md) under "Store backend API".
 
 ## Run locally
@@ -15,7 +17,7 @@ npm run build            # static build in dist/
 
 | Variable | Meaning |
 |---|---|
-| `VITE_BACKEND_URL` | Your backend origin, e.g. `https://api.your-domain.com`. Leave empty if the backend serves `/api` on the same domain as the site. |
+| `VITE_BACKEND_URL` | Leave **empty**. The site calls `/api/...` on its own domain and it is forwarded to the backend (`vercel.json` in production, `vite.config.js` in development). |
 | `VITE_API_BASE` | Product catalogue API (defaults to the production catalogue) |
 
 `VITE_` values are compiled into the public site. Never put payment keys or other secrets in them.
@@ -38,8 +40,15 @@ npm run build            # static build in dist/
   - Cashfree keys stay on the backend only.
 - Prices sent by the browser are informational only. The backend must re-price every order from the catalogue API.
 
-## Hosting
-`dist/` is a static single-page app. Configure your host to serve `index.html` for unknown paths (SPA fallback), so that routes like `/checkout/return` work on refresh. Vercel, Netlify, Cloudflare Pages and Nginx all support this.
+## Hosting (Vercel)
+`vercel.json` does three things:
+- Forwards `/api/*` to `https://ivanascrapper.lootmarket.store/api/*`, so login cookies are first-party on `www.ivanas.store`.
+- Serves `index.html` for every other path, so `/shop`, `/account` and `/checkout/return` work on refresh.
+- Caches the hashed `/assets/*` files for a year and keeps `sw.js` uncached.
+
+In the Vercel project, `VITE_BACKEND_URL` must be unset or empty.
+
+The backend's `SHOP_ORIGINS` must include `https://www.ivanas.store`, and Cashfree's return URL must be `https://www.ivanas.store/checkout/return?order={id}`.
 
 ## Structure
 - `src/lib/api.js`: catalogue API client and product normaliser.

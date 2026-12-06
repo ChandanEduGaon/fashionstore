@@ -156,7 +156,11 @@ Everything marked VERIFIED was observed by calling the live backend on 2026-12-0
 Items marked NOT YET VERIFIED need a signed-in session to observe, and still need confirming.
 
 Base URL: https://ivanascrapper.lootmarket.store/api
-- In development, the storefront calls /api/... on http://localhost:5173. Vite proxies that to the base URL (vite.config.js: target https://ivanascrapper.lootmarket.store, changeOrigin: true).
+Storefront: https://www.ivanas.store (Vercel; https://ivanas.store redirects to www).
+- The storefront always calls /api/... on its own domain, and the request is forwarded to the base URL:
+  - Production: vercel.json rewrites https://www.ivanas.store/api/* to https://ivanascrapper.lootmarket.store/api/*
+  - Development: vite.config.js proxies http://localhost:5173/api/* the same way
+- The session cookie is shop_session (HttpOnly; Secure; SameSite=None; Path=/api). Through the rewrite it is a first-party cookie on www.ivanas.store.
 
 General rules (VERIFIED)
 - JSON in, JSON out. A body that isn't a JSON object returns 400 {"error":"Body is not a JSON object"}.
@@ -180,7 +184,7 @@ Origin / CORS (VERIFIED)
   - Access-Control-Allow-Headers: content-type, authorization
   - Access-Control-Max-Age: 600
 - An OPTIONS preflight returns 204.
-- Remember to add the production storefront origin to SHOP_ORIGINS.
+- SHOP_ORIGINS must include https://www.ivanas.store (VERIFIED allowed on 2026-12-06) and http://localhost:5173 for development.
 
 Session (VERIFIED)
 - /auth/otp/verify sets a session cookie that lasts 30 days. The storefront sends credentials: "include".
@@ -354,7 +358,7 @@ Validation (VERIFIED)
 Success response: NOT YET VERIFIED (no successful Cashfree session yet).
 The storefront currently sends:
 { "items": [...as B1...], "address": { "name", "phone", "line1", "line2", "city", "state", "pincode" } }
-(items use the B1 format: product_id, size, quantity) and expects a Cashfree payment session id back. It accepts payment_session_id, order_id and mode, or the camelCase equivalents. Item problems should use the same 400 item_errors format as B1. Cashfree should return the customer to {storefront}/checkout/return?order={orderId}.
+(items use the B1 format: product_id, size, quantity) and expects a Cashfree payment session id back. It accepts payment_session_id, order_id and mode, or the camelCase equivalents. Item problems should use the same 400 item_errors format as B1. Cashfree should return the customer to https://www.ivanas.store/checkout/return?order={orderId}.
 
 --------------------------------------------------------------------------------
 C. Orders (session required)
