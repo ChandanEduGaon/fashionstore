@@ -360,6 +360,35 @@ The storefront currently sends:
 { "items": [...as B1...], "address": { "name", "phone", "line1", "line2", "city", "state", "pincode" } }
 (items use the B1 format: product_id, size, quantity) and expects a Cashfree payment session id back. It accepts payment_session_id, order_id and mode, or the camelCase equivalents. Item problems should use the same 400 item_errors format as B1. Cashfree should return the customer to https://www.ivanas.store/checkout/return?order={orderId}.
 
+B3. POST /api/checkout/coupon (session optional)
+
+Validates a coupon against the bag. If the shopper is signed in, "once per customer" is checked straight away.
+
+Request
+{ "coupon_code": "TEST10", "items": [...as B1...] }
+
+200
+{ "ok": true, "message": "Coupon TEST10 applied: you save ₹50",
+  "subtotal": 2568, "discount": 50, "shipping": 0, "total": 2518,
+  "coupon": { "code": "TEST10", "description": "10% off", "discount_type": "percent", "discount_value": 10 },
+  "items": [...as B1...] }
+
+Errors: 400 with coupon_error (also echoed in error). Show the message under the input.
+- "Enter a coupon code" (VERIFIED)
+- "This coupon code is not valid" (VERIFIED)
+- "This coupon has expired", "You have already used this coupon", "Add items worth ₹500 more…"
+
+Coupons in B1 and B2
+- B1 /checkout/quote also accepts coupon_code and returns the same discount, coupon and message fields. A coupon that no longer applies gets 400 with coupon_error (VERIFIED with an unknown code).
+- B2 /checkout accepts coupon_code and checks it again before creating the order. If it's no longer valid you get 400 with coupon_error; otherwise Cashfree is charged the discounted total.
+- Orders (C1, C2) include discount and coupon_code.
+
+How the storefront uses it (src/pages/Checkout.jsx, src/lib/shop.js)
+- Apply calls B3. The applied code is kept in checkout state and in sessionStorage (ivanas.coupon.v1).
+- Every bag change re-prices through B1 with coupon_code. A coupon_error removes the coupon and shows the reason.
+- Remove clears the code and re-prices without it.
+- Pay sends coupon_code. A coupon_error removes the coupon, re-prices, and asks the shopper to check the new total.
+
 --------------------------------------------------------------------------------
 C. Orders (session required)
 
@@ -391,6 +420,25 @@ Order object (VERIFIED)
 C2. GET /api/orders/{id} (VERIFIED)
 200 { "data": <Order object> }
 The storefront adds ?refresh=1 on the payment return page. The backend accepts it (200, about 1 s); whether it re-checks Cashfree is NOT YET VERIFIED.
+
+C3. Delivery tracking fields (PROPOSED: not in the backend yet)
+
+The order page shows a timeline: Ordered → Shipped → Out for delivery → Delivered.
+Add these optional fields to the Order object (C1, C2). Any can be null.
+{
+  "fulfillment_status": "processing" | "shipped" | "out_for_delivery" | "delivered",
+  "shipped_at": "2026-12-04T17:26:00Z",
+  "out_for_delivery_at": null,
+  "delivered_at": null,
+  "expected_delivery": null,          // optional date. Without it the site shows shipped_at + 7–8 days
+  "tracking": { "courier": "Delhivery", "number": "DLV5521098734", "url": "https://..." }
+}
+- A step counts as done when its timestamp is set or fulfillment_status has reached it. Setting delivered_at alone marks every step done.
+- "Ordered" uses paid_at, or created_at if paid_at is missing.
+- The timeline is only shown for orders with status "paid".
+- Also accepted: tracking.awb, or top-level courier, tracking_number and tracking_url.
+
+Dev preview: in npm run dev only, the account page lists four sample orders (DEMO-ORDERED, DEMO-SHIPPED, DEMO-OUT-FOR-DELIVERY, DEMO-DELIVERED) from src/dev/mockOrders.js. They are excluded from production builds.
 
 --------------------------------------------------------------------------------
 D. Webhook

@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertCircle, ChevronDown, LoaderCircle, Lock } from 'lucide-react'
+import { AlertCircle, ChevronDown, LoaderCircle, Lock, Tag, Truck, X } from 'lucide-react'
 import ProductImage from '../components/ui/ProductImage'
 import { EmptyState, ErrorState } from '../components/ui/States'
 import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
-import { quoteBag, placeOrder } from '../lib/shop'
+import { applyCoupon, couponErrorOf, quoteBag, placeOrder } from '../lib/shop'
 import { openCheckout } from '../lib/cashfree'
 import { formatPrice } from '../lib/format'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -19,6 +19,7 @@ const STATES = [
   'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ]
 const ADDRESS_KEY = 'ivanas.address.v1'
+const COUPON_KEY = 'ivanas.coupon.v1' // applied code, kept for this browser session
 const rupees = (paise) => formatPrice(paise / 100)
 
 function Field({ id, label, error, children, className = '' }) {
@@ -60,6 +61,23 @@ export default function Checkout() {
   const [payError, setPayError] = useState('')
   const [nonce, setNonce] = useState(0)
 
+  // Coupon: the applied code lives in state (and sessionStorage, so it survives a failed payment).
+  const [couponCode, setCouponCode] = useState(() => sessionStorage.getItem(COUPON_KEY) || null)
+  const [couponInput, setCouponInput] = useState('')
+  const [couponMsg, setCouponMsg] = useState(null) // { kind: 'ok' | 'error', text }
+  const [applying, setApplying] = useState(false)
+  const skipQuote = useRef(false) // set when Apply already returned the fresh quote
+
+  useEffect(() => {
+    if (couponCode) sessionStorage.setItem(COUPON_KEY, couponCode)
+    else sessionStorage.removeItem(COUPON_KEY)
+  }, [couponCode])
+
+  function dropCoupon(reason) {
+    setCouponCode(null)
+    setCouponMsg(reason ? { kind: 'error', text: reason } : null)
+  }
+
   useEffect(() => {
     if (user) setContact((c) => ({ name: c.name || user.name || '', phone: c.phone || user.phone || '' }))
   }, [user])
@@ -69,14 +87,24 @@ export default function Checkout() {
   // Prices always come from the server, never from the bag.
   useEffect(() => {
     if (!cart.length) return
+    if (skipQuote.current) {
+      skipQuote.current = false
+      return
+    }
     const controller = new AbortController()
     setQuote((q) => ({ ...q, loading: true, error: null }))
-    quoteBag(cart, controller.signal)
+    quoteBag(cart, controller.signal, couponCode)
       .then((data) => setQuote({ data, loading: false, error: null }))
-      .catch((error) => error?.name !== 'AbortError' && setQuote({ data: null, loading: false, error }))
+      .catch((error) => {
+        if (error?.name === 'AbortError') return
+        // The bag changed and the coupon no longer applies (e.g. below its minimum): drop it; the effect re-prices without it.
+        const reason = couponCode && couponErrorOf(error)
+        if (reason) return dropCoupon(reason)
+        setQuote({ data: null, loading: false, error })
+      })
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemsKey, nonce])
+  }, [itemsKey, nonce, couponCode])
 
   if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
@@ -97,17 +125,43 @@ export default function Checkout() {
     }
   }
 
+  async function onApplyCoupon() {
+    const code = couponInput.trim().toUpperCase()
+    if (!code || applying) return
+    setApplying(true)
+    setCouponMsg(null)
+    try {
+      const data = await applyCoupon(code, cart)
+      skipQuote.current = true // this reply already is the discounted quote
+      setQuote({ data, loading: false, error: null })
+      setCouponCode(data.coupon?.code || code)
+      setCouponInput('')
+      setCouponMsg({ kind: 'ok', text: data.message || `Coupon ${data.coupon?.code || code} applied` })
+    } catch (err) {
+      setCouponMsg({ kind: 'error', text: couponErrorOf(err) || err.message })
+    } finally {
+      setApplying(false)
+    }
+  }
+
   async function pay(e) {
     e.preventDefault()
     setPayError('')
     setPaying(true)
     try {
       localStorage.setItem(ADDRESS_KEY, JSON.stringify(address))
-      const r = await placeOrder(cart, { ...contact, ...address })
+      const r = await placeOrder(cart, { ...contact, ...address }, couponCode)
       await openCheckout({ paymentSessionId: r.paymentSessionId, mode: r.mode })
       // With redirectTarget "_self" the browser navigates to Cashfree; nothing more to do here.
     } catch (err) {
       setPaying(false)
+      const couponReason = couponCode && couponErrorOf(err)
+      if (couponReason) {
+        // Checked again by the server and no longer valid: drop it; the total is re-priced without it.
+        dropCoupon(couponReason)
+        setPayError(`Your coupon couldn’t be used: ${couponReason} Please check the new total and pay again.`)
+        return
+      }
       const fields = err.data?.field_errors ?? err.data?.fields
       if (fields) {
         setErrors(fields)
@@ -265,12 +319,72 @@ export default function Checkout() {
                   ))}
                 </ul>
 
+                {q.lines.length > 0 && q.unavailable.length === 0 && (
+                  <div className="mt-6 border-t border-champagne/50 pt-6">
+                    {couponCode ? (
+                      <div className="flex items-center justify-between gap-3 border border-champagne/70 px-4 py-3">
+                        <p className="flex min-w-0 items-center gap-2 text-sm">
+                          <Tag size={14} strokeWidth={1.5} className="shrink-0 text-champagne" aria-hidden />
+                          <span className="font-medium tracking-wide">{couponCode}</span>
+                          {q.coupon?.description && <span className="truncate text-xs text-espresso/70">· {q.coupon.description}</span>}
+                        </p>
+                        <button type="button" onClick={() => dropCoupon(null)} className="-m-2 flex items-center gap-1 p-2 text-xs underline underline-offset-4" aria-label={`Remove coupon ${couponCode}`}>
+                          <X size={12} aria-hidden /> Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        <label htmlFor="coupon" className="label text-[0.625rem] text-espresso/70">
+                          Coupon code
+                        </label>
+                        <div className="mt-1.5 flex">
+                          <input
+                            id="coupon"
+                            value={couponInput}
+                            onChange={(e) => {
+                              setCouponInput(e.target.value)
+                              if (couponMsg?.kind === 'error') setCouponMsg(null)
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault() // don't submit the payment form
+                                onApplyCoupon()
+                              }
+                            }}
+                            autoComplete="off"
+                            autoCapitalize="characters"
+                            spellCheck={false}
+                            placeholder="Enter code"
+                            aria-invalid={couponMsg?.kind === 'error'}
+                            aria-describedby={couponMsg ? 'coupon-msg' : undefined}
+                            className={`${inputCls(couponMsg?.kind === 'error').replace('mt-1.5 ', '')} min-w-0 flex-1 border-r-0 uppercase placeholder:normal-case`}
+                          />
+                          <button type="button" onClick={onApplyCoupon} disabled={!couponInput.trim() || applying} className="btn-outline min-h-12 shrink-0 px-5">
+                            {applying ? <LoaderCircle size={14} className="animate-spin" aria-label="Applying" /> : 'Apply'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {couponMsg && (
+                      <p id="coupon-msg" className={`mt-2 text-xs ${couponMsg.kind === 'error' ? 'text-espresso' : 'text-espresso/80'}`} role={couponMsg.kind === 'error' ? 'alert' : 'status'}>
+                        {couponMsg.text}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {q.lines.length > 0 && (
                 <dl className="mt-6 space-y-3 border-t border-champagne/50 pt-6 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-espresso/75">Subtotal</dt>
                     <dd className="tabular-nums">{rupees(q.subtotalPaise)}</dd>
                   </div>
+                  {q.discountPaise > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-espresso/75">Coupon {q.coupon?.code || couponCode}</dt>
+                      <dd className="tabular-nums">−{rupees(q.discountPaise)}</dd>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <dt className="text-espresso/75">Shipping</dt>
                     <dd className="tabular-nums">{q.shippingPaise ? rupees(q.shippingPaise) : 'Complimentary'}</dd>
@@ -285,6 +399,13 @@ export default function Checkout() {
                 </dl>
                 )}
 
+                {q.lines.length > 0 && (
+                  <p className="mt-5 flex items-start gap-2.5 bg-espresso/[0.03] px-4 py-3 text-xs leading-relaxed text-espresso/85">
+                    <Truck size={15} strokeWidth={1.4} className="mt-px shrink-0 text-champagne" aria-hidden />
+                    <span>Delivery expected within 7–8 days after your order ships.</span>
+                  </p>
+                )}
+
                 {payError && (
                   <p className="mt-5 border-l-2 border-champagne pl-3 text-sm" role="alert">
                     {payError}
@@ -294,7 +415,7 @@ export default function Checkout() {
                 <motion.button
                   whileTap={{ scale: 0.99 }}
                   type="submit"
-                  disabled={paying || quote.loading || !q.lines.length || q.unavailable.length > 0}
+                  disabled={paying || applying || quote.loading || !q.lines.length || q.unavailable.length > 0}
                   className="btn-primary mt-6 w-full"
                 >
                   {paying ? (

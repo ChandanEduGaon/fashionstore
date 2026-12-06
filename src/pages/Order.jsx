@@ -6,7 +6,8 @@ import ProductImage from '../components/ui/ProductImage'
 import { ErrorState } from '../components/ui/States'
 import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
-import { fetchOrder } from '../lib/shop'
+import { fetchOrder, isDemoOrderId } from '../lib/shop'
+import OrderTimeline from '../components/order/OrderTimeline'
 import { formatPrice } from '../lib/format'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
@@ -22,10 +23,18 @@ const COPY = {
   expired: { icon: X, eyebrow: 'Session expired', title: 'Payment session expired', text: 'This payment link has expired. Your bag is saved — please check out again.' },
 }
 
+// Paid orders viewed from the account show where the parcel is.
+const STAGE_COPY = {
+  shipped: { eyebrow: 'Shipped', title: 'On its way.', text: 'Your order has left our studio and is with the courier.' },
+  out_for_delivery: { eyebrow: 'Out for delivery', title: 'Arriving today.', text: 'Your order is out for delivery and should reach you today.' },
+  delivered: { eyebrow: 'Delivered', title: 'Delivered.', text: 'Your order has been delivered. We hope you love it.' },
+}
+
 export default function Order() {
   const params = useParams()
   const [search] = useSearchParams()
   const id = params.id || search.get('order')
+  const demo = isDemoOrderId(id)
   const isReturn = !params.id
   const { user, ready } = useAuth()
   const { clearCart } = useStore()
@@ -37,7 +46,7 @@ export default function Order() {
   useDocumentTitle(state.order?.status === 'paid' ? 'Order confirmed' : 'Your order')
 
   useEffect(() => {
-    if (!ready || !user || !id) return
+    if (!ready || (!user && !demo) || !id) return
     const controller = new AbortController()
     // refresh=1 makes the server re-check the payment with Cashfree (never trusts the URL).
     fetchOrder(id, controller.signal)
@@ -66,7 +75,7 @@ export default function Order() {
   }, [status, isReturn, clearCart])
 
   if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />
-  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+  if (!user && !demo) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   if (!id) return <Navigate to="/account" replace />
 
   if (state.loading && !state.order)
@@ -84,12 +93,18 @@ export default function Order() {
     )
 
   const o = state.order
-  const copy = COPY[o.status] || COPY.pending
+  const stageCopy = o.status === 'paid' && !isReturn ? STAGE_COPY[o.tracking?.stageKey] : null
+  const copy = { ...(COPY[o.status] || COPY.pending), ...(stageCopy || {}) }
   const Icon = copy.icon
   const a = o.address
 
   return (
     <div className="container-luxe pt-12 pb-24 lg:pt-16">
+      {o.isDemo && (
+        <p className="mx-auto mb-8 max-w-2xl border border-dashed border-champagne px-4 py-2 text-center text-xs text-espresso/80">
+          Sample order for previewing in development. It isn’t a real order and doesn’t appear on the live site.
+        </p>
+      )}
       <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-2xl text-center">
         <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border ${o.status === 'paid' ? 'border-espresso bg-espresso text-ivory' : 'border-champagne'}`}>
           {o.status === 'pending' ? <LoaderCircle size={20} className="animate-spin" aria-hidden /> : <Icon size={20} strokeWidth={1.5} aria-hidden />}
@@ -111,6 +126,8 @@ export default function Order() {
           {o.status === 'paid' && <Link to="/shop?view=new" className="btn-primary">Continue shopping</Link>}
         </div>
       </motion.header>
+
+      {o.status === 'paid' && o.tracking && <OrderTimeline tracking={o.tracking} />}
 
       <div className="mx-auto mt-16 grid max-w-4xl gap-10 border-t border-champagne/50 pt-10 md:grid-cols-5">
         <section className="md:col-span-3" aria-label="Items">
@@ -157,6 +174,12 @@ export default function Order() {
               <dt className="text-espresso/75">Subtotal</dt>
               <dd className="tabular-nums">{rupees(o.subtotalPaise)}</dd>
             </div>
+            {o.discountPaise > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-espresso/75">Coupon{o.couponCode ? ` ${o.couponCode}` : ''}</dt>
+                <dd className="tabular-nums">−{rupees(o.discountPaise)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-espresso/75">Shipping</dt>
               <dd className="tabular-nums">{o.shippingPaise ? rupees(o.shippingPaise) : 'Complimentary'}</dd>
