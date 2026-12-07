@@ -5,11 +5,48 @@ import { useStore } from '../context/StoreContext'
 import { useAsync } from '../hooks/useAsync'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { EmptyState, ErrorState } from '../components/ui/States'
-import { fetchOrders } from '../lib/shop'
+import { fetchLibrary, fetchOrders } from '../lib/shop'
+import ProductImage from '../components/ui/ProductImage'
+import DownloadList from '../components/order/DownloadList'
 import { formatPrice } from '../lib/format'
 
 const STATUS = { paid: 'Ready to download', pending: 'Awaiting payment', failed: 'Payment failed', expired: 'Expired', cancelled: 'Not completed' }
 const date = (ms) => new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+
+function Library() {
+  const { data, error, loading, reload } = useAsync((signal) => fetchLibrary(signal), [])
+  if (loading)
+    return (
+      <div className="flex justify-center py-16" role="status">
+        <LoaderCircle className="animate-spin" size={20} aria-label="Loading your downloads" />
+      </div>
+    )
+  if (error) return <ErrorState title="Couldn’t load your downloads" message={error.message} onRetry={reload} />
+  if (!data.length)
+    return <EmptyState title="Nothing to download yet" message="Products you buy appear here, ready to download any time." action={{ label: 'Browse new releases', to: '/shop?view=new' }} />
+  return (
+    <ul className="divide-y divide-champagne/40 border-y border-champagne/40">
+      {data.map((x) => (
+        <li key={`${x.orderId}:${x.productId}`} className="grid gap-5 py-6 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-6">
+          <Link to={`/product/${encodeURIComponent(x.productId)}`} className="hidden w-20 sm:block">
+            <ProductImage sources={x.image ? [x.image] : []} alt="" className="aspect-[3/4]" />
+          </Link>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="font-serif text-xl leading-snug">{x.name}</p>
+              <Link to={`/account/orders/${encodeURIComponent(x.orderId)}`} className="text-xs text-espresso/70 underline decoration-champagne underline-offset-4">
+                {x.purchasedAt ? `Bought ${date(x.purchasedAt)}` : 'View order'}
+              </Link>
+            </div>
+            <div className="mt-2">
+              <DownloadList orderId={x.orderId} downloads={x.downloads} compact />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function Orders() {
   const { data, error, loading, reload } = useAsync((signal) => fetchOrders(signal), [])
@@ -94,6 +131,10 @@ export default function Account() {
           </button>
         </div>
       </header>
+      <section aria-labelledby="library-title" className="mb-16">
+        <h2 id="library-title" className="mb-6 font-serif text-3xl">My downloads</h2>
+        <Library />
+      </section>
       <section aria-labelledby="orders-title">
         <h2 id="orders-title" className="mb-6 font-serif text-3xl">Your orders</h2>
         <Orders />

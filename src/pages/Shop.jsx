@@ -5,7 +5,7 @@ import { ChevronDown, LoaderCircle, X } from 'lucide-react'
 import ProductGrid from '../components/product/ProductGrid'
 import { EmptyState, ErrorState, ProductGridSkeleton } from '../components/ui/States'
 import { fetchProducts, MAX_LIMIT } from '../lib/api'
-import { CATEGORIES, getCategory, inCategory } from '../lib/categories'
+import { categoryPath, toCategory, useCategories } from '../lib/categories'
 import { SORTS, VIEWS, dedupe, displayable } from '../lib/merchandising'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
@@ -14,7 +14,12 @@ const PAGE_SIZE = 24
 export default function Shop() {
   const [params, setParams] = useSearchParams()
   const q = params.get('q')?.trim() || ''
-  const category = getCategory(params.get('category'))
+  const categories = useCategories()
+  const categoryName = params.get('category')?.trim() || ''
+  const category = useMemo(
+    () => (categoryName ? categories.find((c) => c.slug === categoryName) || toCategory(categoryName) : null),
+    [categoryName, categories],
+  )
   const view = VIEWS[params.get('view')] ? params.get('view') : null
   const sort = SORTS[params.get('sort')] ? params.get('sort') : 'featured'
 
@@ -33,9 +38,8 @@ export default function Shop() {
     setState({ items: [], total: 0, offset: 0, loading: true, loadingMore: false, error: null })
 
     const run = category
-      ? // Ask the API for this type, then filter here too, in case the API ignores ?type.
-        fetchProducts({ type: category.slug, limit: MAX_LIMIT }, { signal }).then((r) => {
-          const items = displayable(r.items).filter((p) => inCategory(p, category))
+      ? fetchProducts({ category: categoryName, limit: MAX_LIMIT }, { signal }).then((r) => {
+          const items = displayable(r.items)
           return { items, total: items.length, offset: items.length }
         })
       : fetchProducts({ q: q || undefined, limit: pageSize, offset: 0 }, { signal }).then((r) => ({
@@ -51,7 +55,7 @@ export default function Shop() {
         setState((s) => ({ ...s, loading: false, error }))
       })
     return () => controller.abort()
-  }, [q, category, pageSize, nonce])
+  }, [q, categoryName, pageSize, nonce])
 
   async function loadMore() {
     const signal = controllerRef.current?.signal
@@ -94,7 +98,8 @@ export default function Shop() {
   const chips = [
     { label: 'All', to: '/shop', active: !category && !view && !q },
     { label: 'New Releases', to: '/shop?view=new', active: view === 'new' && !category },
-    ...CATEGORIES.map((c) => ({ label: c.title, to: `/shop?category=${c.slug}`, active: category?.slug === c.slug })),
+    { label: 'Featured', to: '/shop?view=featured', active: (view === 'featured' || view === 'best') && !category },
+    ...categories.map((c) => ({ label: c.title, to: categoryPath(c.slug), active: category?.slug === c.slug })),
     { label: 'Sale', to: '/shop?view=sale', active: view === 'sale' && !category },
   ]
 
@@ -113,7 +118,7 @@ export default function Shop() {
         >
           {title}
         </motion.h1>
-        {category && <p className="mt-4 text-sm text-espresso/70">{category.blurb}</p>}
+        {category?.blurb && <p className="mt-4 text-sm text-espresso/70">{category.blurb}</p>}
       </header>
 
       <nav aria-label="Categories" className="border-y border-champagne/40">

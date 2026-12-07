@@ -7,7 +7,7 @@ import { ErrorState, ProductGridSkeleton } from '../ui/States'
 
 /**
  * A merchandising section fed by the shared catalogue.
- * layout="grid" for New Arrivals, layout="rail" for Best Sellers.
+ * layout="grid" for New Arrivals, layout="rail" for Featured.
  */
 export default function ProductShowcase({ id, eyebrow, title, description, action, catalog, select, limit = 8, layout = 'grid' }) {
   const railRef = useRef(null)

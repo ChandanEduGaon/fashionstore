@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, X } from 'lucide-react'
 import Drawer from './Drawer'
-import { CATEGORIES } from '../../lib/categories'
+import { categoryPath, useCategories } from '../../lib/categories'
 
 export default function SearchOverlay({ open, onClose }) {
   const [query, setQuery] = useState('')
   const inputRef = useRef(null)
   const navigate = useNavigate()
+  const categories = useCategories()
 
   useEffect(() => {
     if (open) {
@@ -57,14 +58,16 @@ export default function SearchOverlay({ open, onClose }) {
               <ArrowRight size={22} strokeWidth={1.25} />
             </button>
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 pb-2">
-            <span className="label text-espresso/70">Popular</span>
-            {CATEGORIES.map((c) => (
-              <button key={c.slug} type="button" onClick={() => go(`/shop?category=${c.slug}`)} className="link-underline text-sm">
-                {c.title}
-              </button>
-            ))}
-          </div>
+          {categories.length > 0 && (
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 pb-2">
+              <span className="label text-espresso/70">Categories</span>
+              {categories.slice(0, 8).map((c) => (
+                <button key={c.slug} type="button" onClick={() => go(categoryPath(c.slug))} className="link-underline text-sm">
+                  {c.title}
+                </button>
+              ))}
+            </div>
+          )}
         </form>
       </div>
     </Drawer>

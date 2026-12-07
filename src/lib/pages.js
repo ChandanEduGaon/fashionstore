@@ -69,7 +69,7 @@ export const PAGES = {
       ['How we use your information', [
         [
           'To create and manage your account and sign you in.',
-          'To process your orders and email you your download links and receipts.',
+          'To process your orders, give you access to your downloads and email you order updates.',
           'To handle refunds, cancellations and customer care requests.',
           'To send our newsletter, only if you subscribe.',
           'To prevent fraud and unauthorised sharing of files, keep the site secure and meet our legal and tax obligations.',
@@ -109,7 +109,7 @@ export const PAGES = {
         'Your order is confirmed only after your payment has been successfully received through Cashfree Payments.',
         'We may refuse or cancel an order if a price or product description was clearly wrong, or if we suspect fraud. If we cancel an order you have paid for, we refund the full amount to your original payment method.',
       ]],
-      ['Delivery', 'After your payment is confirmed, your files are available to download from the order page and My Account, and the download links are emailed to you. Our Shipping & Delivery Policy has the details.'],
+      ['Delivery', 'After your payment is confirmed, your files are available to download from the order page and My Account, and we email you a link to your order. Our Shipping & Delivery Policy has the details.'],
       ['Your licence to use the files', [
         `When you buy a product, you get a personal, non-exclusive, non-transferable licence to download and use it for your own personal use. The content remains the property of ${BUSINESS.name} or its authors.`,
         'You may not:',
@@ -145,7 +145,7 @@ export const PAGES = {
         [
           'you were charged more than once for the same order;',
           'the file is faulty, damaged or won’t open, and we can’t send you a working copy within 3 business days;',
-          'you didn’t receive your download links and we can’t fix this within 3 business days; or',
+          'you couldn’t download your files and we can’t fix this within 3 business days; or',
           'the product is materially different from its description on the product page.',
         ],
         'Please tell us about the problem within 7 days of your purchase.',
@@ -168,7 +168,7 @@ export const PAGES = {
         ],
       ]],
       ['How refunds are paid', 'Approved refunds are paid to your original payment method (card, UPI, net banking or wallet) within 5–7 business days of approval. Your bank may take a few extra days to show the credit. If a coupon was used, the refund is the amount you actually paid.'],
-      ['After a refund', 'Once a product is refunded, your licence to use it ends and its download links are switched off. Please delete any copies you downloaded.'],
+      ['After a refund', 'Once a product is refunded, your licence to use it ends and its downloads are switched off. Please delete any copies you downloaded.'],
     ],
   },
 
@@ -182,7 +182,7 @@ export const PAGES = {
       ['How you receive your files', [
         [
           'Once your payment is confirmed, the order page shows a download button for each file.',
-          'We also email the download links to the email address you signed in with.',
+          'We also email you a link to your order, at the address you signed in with.',
           'You can download your files again at any time from My Account.',
         ],
       ]],
@@ -190,9 +190,12 @@ export const PAGES = {
         'Delivery is usually instant, within a few minutes of a successful payment.',
         `In rare cases, such as a delay in confirming your payment, it can take up to 24 hours. If you haven’t received your files after 24 hours, email ${MAIL} with your order number and we’ll send them to you directly.`,
       ]],
-      ['Download links', 'For security, each download link may expire after a period of time or a set number of downloads. You can always get a fresh link by opening the order in My Account, or by writing to us.'],
+      ['Download limits and access', [
+        'For security, each time you click Download we create a private link that works once and only for a few minutes. Just click Download again whenever you need the file.',
+        'Some products allow a set number of downloads per file, or can be downloaded for a set number of days after purchase. Any such limit is shown on the product page before you buy, and the downloads left are shown next to each file.',
+      ]],
       ['Before you buy', 'Each product page lists the file format (for example PDF, EPUB or ZIP) and, where relevant, the page count and file size. Please check that your device has an app that can open that format. Most phones, tablets and computers can open PDF files without any extra app.'],
-      ['Wrong email address?', `Your download links are sent to the email address you signed in with. If you can’t find them, check your spam or promotions folder, or email ${MAIL} and we’ll resend them.`],
+      ['Can’t find the email?', `You don’t need the email to get your files: sign in with the same email address and open My Account. If you can’t find the email, check your spam or promotions folder, or write to ${MAIL}.`],
     ],
   },
 }

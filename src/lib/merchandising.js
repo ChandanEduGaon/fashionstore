@@ -14,6 +14,12 @@ export const byPopularity = (list) =>
     .filter((p) => (p.totalReviews ?? 0) > 0 || p.rating != null)
     .sort((a, b) => (b.totalReviews ?? 0) - (a.totalReviews ?? 0) || (b.rating ?? 0) - (a.rating ?? 0))
 
+/** Products the store marks as featured; falls back to the most-reviewed when none are. */
+export const byFeatured = (list) => {
+  const picked = list.filter((p) => p.featured)
+  return picked.length ? picked : byPopularity(list)
+}
+
 export const onSale = (list) => [...list].filter((p) => p.discount).sort((a, b) => b.discount - a.discount)
 
 export const byPrice = (list, dir = 1) =>
@@ -21,7 +27,8 @@ export const byPrice = (list, dir = 1) =>
 
 export const VIEWS = {
   new: { title: 'New Arrivals', eyebrow: 'Just in', apply: byNewest },
-  best: { title: 'Best Sellers', eyebrow: 'Most loved', apply: byPopularity },
+  featured: { title: 'Featured', eyebrow: 'Our picks', apply: byFeatured },
+  best: { title: 'Featured', eyebrow: 'Our picks', apply: byFeatured }, // old links
   sale: { title: 'Sale', eyebrow: 'Limited time', apply: onSale },
 }
 

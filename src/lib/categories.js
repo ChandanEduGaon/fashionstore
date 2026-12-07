@@ -1,25 +1,62 @@
+import { useEffect, useState } from 'react'
+import { fetchCategories } from './api'
 import { MEDIA } from './media'
 
 /**
- * Product types. A product belongs to a category when its `type` (api-doc.md "Digital products")
- * equals the category slug. Products without a `type` fall back to a name match on `terms`.
+ * Categories come from GET /api/v1/categories → [{ name, product_count }].
+ * The category name is also its URL value: /shop?category=<name>, passed to the API as ?category=<name>.
+ * Each is shaped { slug, title, blurb, image, count } for the pages that list them.
  */
-export const CATEGORIES = [
-  { slug: 'ebook', title: 'Ebooks', blurb: 'Read on your phone, tablet or laptop', terms: ['ebook', 'e-book', 'book'], image: MEDIA.ebooks },
-  { slug: 'guide', title: 'PDF Guides', blurb: 'Practical, step-by-step guides', terms: ['guide', 'pdf', 'handbook', 'workbook'], image: MEDIA.guides },
-  { slug: 'template', title: 'Templates', blurb: 'Ready-made files you can edit and use', terms: ['template', 'kit', 'toolkit'], image: MEDIA.templates },
-  { slug: 'printable', title: 'Planners & Printables', blurb: 'Print at home, use every day', terms: ['planner', 'printable', 'journal', 'tracker', 'checklist'], image: MEDIA.printables },
-  { slug: 'bundle', title: 'Bundles', blurb: 'More files together, for less', terms: ['bundle', 'pack', 'collection'], image: MEDIA.bundles },
+
+// Editorial photo per category, picked by words in its name.
+const IMAGES = [
+  [/e-?books?|books?|novel|read/i, MEDIA.ebooks],
+  [/guide|pdf|workbook|handbook|course|notes|study/i, MEDIA.guides],
+  [/template|kit|canva|notion|sheet|resume/i, MEDIA.templates],
+  [/planner|printable|journal|tracker|worksheet|checklist/i, MEDIA.printables],
+  [/bundle|pack|collection/i, MEDIA.bundles],
 ]
+const FALLBACK = [MEDIA.ebooks, MEDIA.guides, MEDIA.templates, MEDIA.printables, MEDIA.bundles]
 
-export const getCategory = (slug) => CATEGORIES.find((c) => c.slug === slug) || null
+export const categoryPath = (name) => `/shop?category=${encodeURIComponent(name)}`
 
-/** Does a product belong to this category? Its `type` decides; without one, its name does. */
-export function inCategory(product, category) {
-  if (product.type) return product.type === category.slug
-  const name = (product.name || '').toLowerCase()
-  return category.terms.some((t) => name.includes(t))
+export function toCategory(name, count = null, index = 0) {
+  const image = IMAGES.find(([re]) => re.test(name))?.[1] ?? FALLBACK[index % FALLBACK.length]
+  const blurb = count == null ? null : `${count} ${count === 1 ? 'product' : 'products'}`
+  return { slug: name, title: name, blurb, image, count }
 }
 
-/** Category of a product, if any (for breadcrumbs and labels). */
-export const categoryOf = (product) => CATEGORIES.find((c) => inCategory(product, c)) || null
+let cache = null // { promise, list }
+
+function load() {
+  if (!cache) {
+    const entry = { list: null }
+    entry.promise = fetchCategories()
+      .then((rows) => (entry.list = rows.filter((c) => c.count !== 0).map((c, i) => toCategory(c.name, c.count, i))))
+      .catch((err) => {
+        cache = null // allow a retry on the next mount
+        throw err
+      })
+    cache = entry
+  }
+  return cache.promise
+}
+
+/** { list, loaded }: the store's categories, shared and cached per visit. A failed request counts as loaded and empty. */
+export function useCategoriesState() {
+  const [state, setState] = useState(() => (cache?.list ? { list: cache.list, loaded: true } : { list: [], loaded: false }))
+  useEffect(() => {
+    if (cache?.list) return
+    let active = true
+    load()
+      .then((list) => active && setState({ list, loaded: true }))
+      .catch(() => active && setState({ list: [], loaded: true }))
+    return () => {
+      active = false
+    }
+  }, [])
+  return state
+}
+
+/** The store's categories (empty while loading or if the request fails). */
+export const useCategories = () => useCategoriesState().list

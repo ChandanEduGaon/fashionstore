@@ -40,7 +40,7 @@ export default function FeaturedCollection() {
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-7 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-              Every purchase is delivered instantly as a download, with the links emailed to you as well. Open your files on your phone, tablet or laptop, or print them at home.
+              Every purchase is ready to download the moment you pay, and stays in My Account so you can come back to it. Open your files on your phone, tablet or laptop, or print them at home.
             </p>
           </Reveal>
           <Reveal delay={0.3} className="mt-10 flex flex-wrap items-center gap-8">

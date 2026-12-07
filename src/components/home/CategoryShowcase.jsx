@@ -3,12 +3,12 @@ import { ArrowUpRight } from 'lucide-react'
 import EditorialImage from '../ui/EditorialImage'
 import SectionHeading from '../ui/SectionHeading'
 import Reveal from '../ui/Reveal'
-import { CATEGORIES } from '../../lib/categories'
+import { categoryPath, useCategories } from '../../lib/categories'
 
 function CategoryTile({ category, index, featured = false, className = '' }) {
   return (
     <Reveal delay={index * 0.08} className={className}>
-      <Link to={`/shop?category=${category.slug}`} className={`group ${featured ? "flex h-full flex-col" : "block"}`}>
+      <Link to={categoryPath(category.slug)} className={`group ${featured ? "flex h-full flex-col" : "block"}`}>
         <div className={featured ? "relative min-h-[28rem] flex-1 overflow-hidden" : "aspect-[4/5] overflow-hidden"}>
           <EditorialImage
             id={category.image}
@@ -22,7 +22,7 @@ function CategoryTile({ category, index, featured = false, className = '' }) {
           <div>
             <p className="label text-[0.625rem] text-espresso/70 tabular-nums">{String(index + 1).padStart(2, '0')}</p>
             <h3 className={`mt-1 font-serif leading-none ${featured ? 'text-4xl' : 'text-[1.75rem]'}`}>{category.title}</h3>
-            <p className="mt-2 text-xs text-espresso/70">{category.blurb}</p>
+            {category.blurb && <p className="mt-2 text-xs text-espresso/70">{category.blurb}</p>}
           </div>
           <span className="mt-5 flex h-10 w-10 shrink-0 items-center justify-center border border-champagne transition-colors duration-500 group-hover:border-espresso group-hover:bg-espresso group-hover:text-ivory">
             <ArrowUpRight size={16} strokeWidth={1.3} aria-hidden />
@@ -34,7 +34,10 @@ function CategoryTile({ category, index, featured = false, className = '' }) {
 }
 
 export default function CategoryShowcase() {
-  const [first, ...rest] = CATEGORIES
+  // The five largest categories; the rest are one click away on /collections.
+  const shown = [...useCategories()].sort((a, b) => (b.count ?? 0) - (a.count ?? 0)).slice(0, 5)
+  if (!shown.length) return null
+  const [first, ...rest] = shown
   return (
     <section className="py-20 lg:py-28" aria-labelledby="categories-title" id="categories">
       <div className="container-luxe">
@@ -43,7 +46,7 @@ export default function CategoryShowcase() {
 
       {/* Mobile & tablet: swipeable rail */}
       <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 sm:scroll-px-8 sm:px-8 lg:hidden">
-        {CATEGORIES.map((c, i) => (
+        {shown.map((c, i) => (
           <CategoryTile key={c.slug} category={c} index={i} className="w-[72%] shrink-0 snap-start sm:w-[42%]" />
         ))}
       </div>

@@ -11,9 +11,9 @@ import { useAsync } from '../hooks/useAsync'
 import { useCatalog } from '../hooks/useCatalog'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useStore } from '../context/StoreContext'
-import { fetchProduct } from '../lib/api'
+import { deliverySummary, fetchProduct } from '../lib/api'
 import { byNewest } from '../lib/merchandising'
-import { categoryOf } from '../lib/categories'
+import { categoryPath } from '../lib/categories'
 
 function ProductSkeleton() {
   return (
@@ -60,15 +60,21 @@ export default function Product() {
   const soldOut = !p.inStock
   const canBuy = p.price != null && !soldOut
   const inBag = isInCart(p.id)
-  const category = categoryOf(p)
+  const files = deliverySummary(p)
+  const access = p.accessDays ? `Download for ${p.accessDays} days after purchase` : 'Download any time, no expiry'
+  const limit = p.downloadLimit ? `Up to ${p.downloadLimit} downloads per file` : null
 
   const details = [
     ['Author', p.author],
-    ['Type', category?.title],
+    ['Category', p.category],
     ['Format', p.formats.join(', ')],
+    ['Files', p.fileCount],
+    ['Total size', p.fileSize],
     ['Pages', p.pages],
-    ['File size', p.fileSize],
     ['Language', p.language],
+    ['Access', access],
+    ['Download limit', limit],
+    ['Tags', p.tags.join(', ')],
     ...p.specifications.map(([k, v]) => [k, String(v)]),
   ].filter(([, v]) => v)
 
@@ -82,7 +88,7 @@ export default function Product() {
             </li>
             <li aria-hidden>/</li>
             <li>
-              <Link to={category ? `/shop?category=${category.slug}` : '/shop'} className="hover:text-espresso">{category?.title || 'All Products'}</Link>
+              <Link to={p.category ? categoryPath(p.category) : '/shop'} className="hover:text-espresso">{p.category || 'All Products'}</Link>
             </li>
             <li aria-hidden>/</li>
             <li className="line-clamp-1 text-espresso" aria-current="page">{p.name || 'Product'}</li>
@@ -128,12 +134,13 @@ export default function Product() {
                     Currently unavailable
                   </p>
                 )}
-                {(p.formats.length > 0 || p.pages || p.fileSize) && (
+                {files && (
                   <p className="mt-4 flex items-center gap-2 text-sm text-espresso/80">
                     <FileText size={15} strokeWidth={1.3} aria-hidden />
-                    {[p.formats.join(', '), p.pages && `${p.pages} pages`, p.fileSize].filter(Boolean).join(' · ')}
+                    {files}
                   </p>
                 )}
+                {p.shortDescription && <p className="mt-5 text-[0.9375rem] leading-relaxed text-espresso/80">{p.shortDescription}</p>}
               </div>
 
               <div className="mt-8 space-y-7 border-t border-champagne/50 pt-7">
@@ -176,7 +183,7 @@ export default function Product() {
                 </li>
                 <li className="flex flex-col items-center gap-2">
                   <Mail size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
-                  Links sent by email
+                  Yours in My Account
                 </li>
                 <li className="flex flex-col items-center gap-2">
                   <Lock size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
@@ -204,7 +211,7 @@ export default function Product() {
                 )}
                 <Accordion title="Delivery & refunds">
                   <p>
-                    This is a digital product. Nothing is shipped: after payment your files are ready to download from the order page and My Account, and the links are emailed to you.{' '}
+                    This is a digital product. Nothing is shipped: after payment your files are ready to download from the order page and My Account.{' '}
                     <Link to="/pages/shipping-policy" className="underline decoration-champagne underline-offset-4">
                       Delivery policy
                     </Link>

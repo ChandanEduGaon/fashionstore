@@ -28,7 +28,7 @@ export function snapshot(product) {
     discount: product.discount,
     currency: product.currency,
     images: product.images?.slice(0, 1) ?? [],
-    type: product.type ?? null,
+    category: product.category ?? null,
     formats: product.formats ?? [],
   }
 }

@@ -6,7 +6,7 @@ import Logo from '../ui/Logo'
 import Drawer from './Drawer'
 import SearchOverlay from './SearchOverlay'
 import { NAV_LINKS } from '../../lib/nav'
-import { CATEGORIES } from '../../lib/categories'
+import { categoryPath, useCategories } from '../../lib/categories'
 import { useStore } from '../../context/StoreContext'
 
 function useIsActive() {
@@ -61,6 +61,7 @@ export default function Header() {
   })
 
   const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const categories = useCategories()
   const closeSearch = useCallback(() => setSearchOpen(false), [])
   const iconProps = { size: 19, strokeWidth: 1.3 }
 
@@ -145,18 +146,20 @@ export default function Header() {
               </motion.li>
             ))}
           </ul>
-          <div className="mt-10 border-t border-champagne/40 pt-8">
-            <p className="label mb-4 text-espresso/70">Shop by category</p>
-            <ul className="grid grid-cols-2 gap-y-3">
-              {CATEGORIES.map((c) => (
-                <li key={c.slug}>
-                  <Link to={`/shop?category=${c.slug}`} onClick={closeMenu} className="text-sm">
-                    {c.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {categories.length > 0 && (
+            <div className="mt-10 border-t border-champagne/40 pt-8">
+              <p className="label mb-4 text-espresso/70">Shop by category</p>
+              <ul className="grid grid-cols-2 gap-y-3">
+                {categories.map((c) => (
+                  <li key={c.slug}>
+                    <Link to={categoryPath(c.slug)} onClick={closeMenu} className="text-sm">
+                      {c.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </nav>
         <div className="grid grid-cols-2 border-t border-champagne/40">
           <Link to="/account" onClick={closeMenu} className="label flex min-h-14 items-center justify-center gap-2 border-r border-champagne/40">

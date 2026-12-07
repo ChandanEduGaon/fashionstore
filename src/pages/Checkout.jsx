@@ -134,7 +134,7 @@ export default function Checkout() {
     setPayError('')
     setPaying(true)
     try {
-      const r = await placeOrder(cart, { ...contact, email: user.email }, couponCode)
+      const r = await placeOrder(cart, contact, couponCode)
       await openCheckout({ paymentSessionId: r.paymentSessionId, mode: r.mode })
       // With redirectTarget "_self" the browser navigates to Cashfree; nothing more to do here.
     } catch (err) {
@@ -203,7 +203,7 @@ export default function Checkout() {
             <div>
               <h2 id="delivery-title" className="font-medium text-espresso">Instant digital delivery</h2>
               <p className="mt-1">
-                Nothing is shipped. As soon as your payment is confirmed, your files are ready to download on the order page and in My Account, and the links are emailed to <span className="font-medium">{user.email}</span>.
+                Nothing is shipped. As soon as your payment is confirmed, your files are ready to download on the order page and in My Account. We’ll also email <span className="font-medium">{user.email}</span> a link to your order.
               </p>
             </div>
           </section>

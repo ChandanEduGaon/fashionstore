@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom'
 import Logo from '../ui/Logo'
-import { CATEGORIES } from '../../lib/categories'
 
 const COLUMNS = [
   {
     title: 'Shop',
-    links: [{ label: 'New Releases', to: '/shop?view=new' }, ...CATEGORIES.map((c) => ({ label: c.title, to: `/shop?category=${c.slug}` })), { label: 'Sale', to: '/shop?view=sale' }],
+    links: [
+      { label: 'New Releases', to: '/shop?view=new' },
+      { label: 'All Products', to: '/shop' },
+      { label: 'Featured', to: '/shop?view=featured' },
+      { label: 'Categories', to: '/collections' },
+      { label: 'Sale', to: '/shop?view=sale' },
+    ],
   },
   {
     title: 'Customer Care',
@@ -20,7 +25,7 @@ const COLUMNS = [
     title: 'The House',
     links: [
       { label: 'Our Story', to: '/pages/about' },
-      { label: 'Categories', to: '/collections' },
+      { label: 'My Downloads', to: '/account' },
       { label: 'Wishlist', to: '/wishlist' },
       { label: 'Privacy Policy', to: '/pages/privacy' },
       { label: 'Terms & Conditions', to: '/pages/terms' },

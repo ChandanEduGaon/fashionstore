@@ -1,10 +1,11 @@
 /**
  * Product API service layer.
  * Endpoints (read-only, no auth, open CORS) — see api-doc.md:
- *   GET /products              ?limit(1–100)&offset&q&type&latest
- * Products are digital (ebooks, PDFs, templates…). See api-doc.md "Digital products".
- *   GET /products/{id}
- *   GET /products/{id}/reviews ?limit(1–100)&offset&has_images
+ *   GET /products              ?limit(1–100)&offset&q&category&featured&sort(price_asc|price_desc|newest)
+ *   GET /products/{id or slug}
+ *   GET /categories            → [{ name, product_count }]
+ *   GET /products/{id}/reviews ?limit(1–100)&offset&has_images   (optional: hidden when missing)
+ * Products are digital (ebooks, PDFs, templates…). See api-doc.md.
  * Any field may be null (or [] / {} for lists). Nothing here invents values.
  */
 
@@ -79,7 +80,7 @@ function imageSources(img) {
 const HIDDEN_SPECS = /(^|s)id$/i
 
 /** "2.4 MB" stays as is; a byte count becomes "2.4 MB". */
-function formatFileSize(v) {
+export function formatFileSize(v) {
   if (typeof v === 'string') return str(v)
   const n = num(v)
   if (n == null || n <= 0) return null
@@ -89,8 +90,6 @@ function formatFileSize(v) {
   while (x >= 1024 && i < units.length - 1) (x /= 1024), i++
   return `${i ? x.toFixed(x < 10 ? 1 : 0) : x} ${units[i]}`
 }
-
-const lower = (v) => str(v)?.toLowerCase() ?? null
 
 /** formats: "PDF" | "PDF, EPUB" | ["PDF", "EPUB"] → ["PDF", "EPUB"] */
 function parseFormats(v) {
@@ -171,12 +170,18 @@ export function normalizeProduct(raw) {
     stock: parseStock(raw.stock, str(raw.availability)),
     inStock: parseStock(raw.stock, str(raw.availability)).status !== 'out_of_stock',
     specifications,
-    // digital product fields (api-doc.md "Digital products"); all optional
-    type: lower(raw.type) || lower(raw.product_type),
+    // digital product fields (api-doc.md); all optional
+    slug: str(raw.slug),
+    shortDescription: str(raw.short_description),
+    tags: Array.isArray(raw.tags) ? raw.tags.map(str).filter(Boolean) : [],
+    featured: raw.featured === true,
     author: str(raw.author) || str(raw.brand),
-    formats: parseFormats(raw.formats ?? raw.format ?? raw.file_type),
+    formats: parseFormats(raw.delivery?.formats ?? raw.formats ?? raw.format),
+    fileCount: num(raw.delivery?.file_count),
+    fileSize: formatFileSize(raw.delivery?.total_size_bytes ?? raw.file_size),
+    downloadLimit: num(raw.download_limit), // per file; null = unlimited
+    accessDays: num(raw.access_days), // null = forever
     pages: num(raw.pages),
-    fileSize: formatFileSize(raw.file_size),
     language: str(raw.language),
     previewUrl: str(raw.preview_url) || str(raw.sample_url),
   }
@@ -187,10 +192,10 @@ export const isDisplayable = (p) => Boolean(p && p.id && p.name)
 
 /* ------------------------------------------------------------- endpoints */
 
-export async function fetchProducts({ limit = 24, offset = 0, q, type, latest = true } = {}, opts) {
+export async function fetchProducts({ limit = 24, offset = 0, q, category, featured, sort, latest = true } = {}, opts) {
   const body = await request(
     '/products',
-    { limit: Math.min(Math.max(1, limit), MAX_LIMIT), offset, q, type, latest: latest ? 'true' : undefined },
+    { limit: Math.min(Math.max(1, limit), MAX_LIMIT), offset, q, category, featured: featured ? 'true' : undefined, sort, latest: latest ? 'true' : undefined },
     opts,
   )
   const items = Array.isArray(body?.data) ? body.data.map(normalizeProduct).filter(Boolean) : []
@@ -259,4 +264,22 @@ export async function fetchReviews(id, { limit = 10, offset = 0, hasImages } = {
         .filter((r) => r.text || r.images.length)
     : []
   return { items, total: num(body?.total) ?? items.length }
+}
+
+/** GET /categories → [{ name, count }] */
+export async function fetchCategories(opts) {
+  const body = await request('/categories', {}, opts)
+  return (Array.isArray(body?.data) ? body.data : [])
+    .map((c) => ({ name: str(c?.name), count: num(c?.product_count) }))
+    .filter((c) => c.name)
+}
+
+/** "PDF + ZIP · 12 MB · 2 files" from a normalised product (null when nothing is known). */
+export function deliverySummary(p) {
+  const parts = [
+    p.formats?.length ? p.formats.join(' + ') : null,
+    p.fileSize,
+    p.fileCount ? `${p.fileCount} ${p.fileCount === 1 ? 'file' : 'files'}` : null,
+  ].filter(Boolean)
+  return parts.length ? parts.join(' · ') : null
 }

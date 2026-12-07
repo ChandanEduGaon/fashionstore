@@ -4,7 +4,7 @@ import { Check, Heart, Plus } from 'lucide-react'
 import ProductImage from '../ui/ProductImage'
 import Price from '../ui/Price'
 import { useStore } from '../../context/StoreContext'
-import { prefetchProduct } from '../../lib/api'
+import { deliverySummary, prefetchProduct } from '../../lib/api'
 
 const productPath = (id) => `/product/${encodeURIComponent(id)}`
 
@@ -14,7 +14,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
   const inBag = isInCart(product.id)
   const soldOut = product.inStock === false
   const canBuy = product.price != null && !soldOut
-  const meta = [product.formats?.join(', '), product.pages && `${product.pages} pages`].filter(Boolean).join(' · ')
+  const meta = deliverySummary(product)
 
   const label = [product.brand, product.name].filter(Boolean).join(', ')
 

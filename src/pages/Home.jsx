@@ -7,7 +7,7 @@ import BrandStory from '../components/home/BrandStory'
 import Newsletter from '../components/home/Newsletter'
 import { useCatalog } from '../hooks/useCatalog'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { byNewest, byPopularity } from '../lib/merchandising'
+import { byFeatured, byNewest } from '../lib/merchandising'
 
 export default function Home() {
   const catalog = useCatalog()
@@ -35,15 +35,15 @@ export default function Home() {
       <FeaturedCollection />
       {!isEmpty && (
         <ProductShowcase
-          id="best-sellers"
-          eyebrow="Most loved"
-          title="Best Sellers"
-          description="Our readers’ favourites, based on reviews and ratings."
+          id="featured"
+          eyebrow="Our picks"
+          title="Featured"
+          description="Hand-picked titles we think you’ll love."
           catalog={catalog}
-          select={byPopularity}
+          select={byFeatured}
           limit={10}
           layout="rail"
-          action={{ label: 'Shop best sellers', to: '/shop?view=best' }}
+          action={{ label: 'See all featured', to: '/shop?view=featured' }}
         />
       )}
       <BrandStory />
