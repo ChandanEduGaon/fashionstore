@@ -23,10 +23,10 @@ export default function Wishlist() {
       <header className="mb-12 text-center">
         <p className="label text-espresso/70">Saved for later</p>
         <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl">Wishlist</h1>
-        {wishlist.length > 0 && <p className="mt-4 text-xs text-espresso/70">{wishlist.length} {wishlist.length === 1 ? 'piece' : 'pieces'}</p>}
+        {wishlist.length > 0 && <p className="mt-4 text-xs text-espresso/70">{wishlist.length} {wishlist.length === 1 ? 'product' : 'products'}</p>}
       </header>
       {products.length === 0 ? (
-        <EmptyState title="Nothing saved yet" message="Tap the heart on any piece to keep it here for later." action={{ label: 'Discover new arrivals', to: '/shop?view=new' }} />
+        <EmptyState title="Nothing saved yet" message="Tap the heart on any product to keep it here for later." action={{ label: 'Discover new releases', to: '/shop?view=new' }} />
       ) : (
         <ProductGrid products={products} columns="grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
       )}

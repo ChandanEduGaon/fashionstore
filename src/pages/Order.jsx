@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Check, Clock, LoaderCircle, X } from 'lucide-react'
+import { Check, Clock, Download, LoaderCircle, X } from 'lucide-react'
 import ProductImage from '../components/ui/ProductImage'
 import { ErrorState } from '../components/ui/States'
 import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { fetchOrder, isDemoOrderId } from '../lib/shop'
-import OrderTimeline from '../components/order/OrderTimeline'
 import { formatPrice } from '../lib/format'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
@@ -16,18 +15,46 @@ const POLL_MS = 2500
 const MAX_POLLS = 10
 
 const COPY = {
-  paid: { icon: Check, eyebrow: 'Order confirmed', title: 'Thank you.', text: 'Your payment was successful and your order is confirmed. A summary is below and in your account.' },
+  paid: { icon: Check, eyebrow: 'Order confirmed', title: 'Thank you.', text: 'Your payment was successful. Your files are below, and we’ve also emailed the download links to you.' },
   pending: { icon: Clock, eyebrow: 'Confirming payment', title: 'Almost there', text: 'We’re confirming your payment with the bank. This usually takes a few seconds.' },
   failed: { icon: X, eyebrow: 'Payment not completed', title: 'Payment didn’t go through', text: 'The payment wasn’t completed. Your bag is saved, so you can try again.' },
   cancelled: { icon: X, eyebrow: 'Payment not completed', title: 'Payment couldn’t start', text: 'We couldn’t start the payment, so nothing was charged. Your bag is saved. Please try again in a moment.' },
   expired: { icon: X, eyebrow: 'Session expired', title: 'Payment session expired', text: 'This payment link has expired. Your bag is saved. Please check out again.' },
 }
 
-// Paid orders viewed from the account show where the parcel is.
-const STAGE_COPY = {
-  shipped: { eyebrow: 'Shipped', title: 'On its way.', text: 'Your order is packed and on its way with the courier.' },
-  out_for_delivery: { eyebrow: 'Out for delivery', title: 'Arriving today.', text: 'Your order is out for delivery and should reach you today.' },
-  delivered: { eyebrow: 'Delivered', title: 'Delivered.', text: 'Your order has been delivered. We hope you love it.' },
+const dateTime = (v) => new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+
+function Downloads({ order }) {
+  const files = order.downloads
+  return (
+    <section aria-labelledby="downloads-title" className="mx-auto mt-14 max-w-2xl border border-champagne/60 p-6 sm:p-8">
+      <h2 id="downloads-title" className="font-serif text-2xl">Your downloads</h2>
+      {files.length ? (
+        <ul className="mt-5 divide-y divide-champagne/30">
+          {files.map((f, i) => (
+            <li key={i} className="flex items-center justify-between gap-4 py-4">
+              <div className="min-w-0">
+                <p className="text-sm leading-snug">{f.name}</p>
+                <p className="mt-1 text-xs text-espresso/70">
+                  {[f.format, f.size, f.expiresAt && `Link valid until ${dateTime(f.expiresAt)}`].filter(Boolean).join(' · ')}
+                </p>
+              </div>
+              <a href={f.url} className="btn-primary min-h-11 shrink-0 gap-2 px-5" rel="noopener" download>
+                <Download size={14} aria-hidden /> Download
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-sm leading-relaxed text-espresso/75">
+          Your files are being prepared. They’ll appear here and in your email within a few minutes. Not there after an hour? Write to us and we’ll send them straight away.
+        </p>
+      )}
+      <p className="mt-5 text-xs text-espresso/70">
+        Download links can be opened again from My Account. For your personal use only; please don’t share or resell the files.
+      </p>
+    </section>
+  )
 }
 
 export default function Order() {
@@ -93,10 +120,8 @@ export default function Order() {
     )
 
   const o = state.order
-  const stageCopy = o.status === 'paid' && !isReturn ? STAGE_COPY[o.tracking?.stageKey] : null
-  const copy = { ...(COPY[o.status] || COPY.pending), ...(stageCopy || {}) }
+  const copy = COPY[o.status] || COPY.pending
   const Icon = copy.icon
-  const a = o.address
 
   return (
     <div className="container-luxe pt-12 pb-24 lg:pt-16">
@@ -127,7 +152,7 @@ export default function Order() {
         </div>
       </motion.header>
 
-      {o.status === 'paid' && o.tracking && <OrderTimeline tracking={o.tracking} />}
+      {o.status === 'paid' && <Downloads order={o} />}
 
       <div className="mx-auto mt-16 grid max-w-4xl gap-10 border-t border-champagne/50 pt-10 md:grid-cols-5">
         <section className="md:col-span-3" aria-label="Items">
@@ -141,9 +166,6 @@ export default function Order() {
                 <div className="min-w-0 flex-1">
                   {i.brand && <p className="label text-[0.625rem] text-espresso/70">{i.brand}</p>}
                   <p className="line-clamp-2 text-sm">{i.name}</p>
-                  <p className="mt-1 text-xs text-espresso/70">
-                    {i.size ? `Size ${i.size} · ` : ''}Qty {i.quantity}
-                  </p>
                 </div>
                 <p className="text-sm tabular-nums">{rupees(i.unitPaise * i.quantity)}</p>
               </li>
@@ -151,24 +173,16 @@ export default function Order() {
           </ul>
         </section>
         <aside className="space-y-8 md:col-span-2">
-          <div>
-            <h2 className="label mb-4">Delivering to</h2>
-            <address className="text-sm leading-relaxed not-italic text-espresso/85">
-              {o.name}
-              <br />
-              {a.line1}
-              {a.line2 && (
-                <>
-                  <br />
-                  {a.line2}
-                </>
-              )}
-              <br />
-              {a.city}, {a.state} {a.pincode}
-              <br />
-              +91 {o.phone}
-            </address>
-          </div>
+          {(o.name || o.email) && (
+            <div>
+              <h2 className="label mb-4">Billed to</h2>
+              <p className="text-sm leading-relaxed text-espresso/85">
+                {[o.name, o.email, o.phone && `+91 ${o.phone}`].filter(Boolean).map((v) => (
+                  <span key={v} className="block">{v}</span>
+                ))}
+              </p>
+            </div>
+          )}
           <dl className="space-y-2 border-t border-champagne/50 pt-6 text-sm">
             <div className="flex justify-between">
               <dt className="text-espresso/75">Subtotal</dt>
@@ -180,10 +194,6 @@ export default function Order() {
                 <dd className="tabular-nums">−{rupees(o.discountPaise)}</dd>
               </div>
             )}
-            <div className="flex justify-between">
-              <dt className="text-espresso/75">Shipping</dt>
-              <dd className="tabular-nums">{o.shippingPaise ? rupees(o.shippingPaise) : 'Free'}</dd>
-            </div>
             <div className="flex items-baseline justify-between pt-2">
               <dt className="label">{o.status === 'paid' ? 'Paid' : 'Total'}</dt>
               <dd className="font-serif text-2xl tabular-nums">{rupees(o.totalPaise)}</dd>

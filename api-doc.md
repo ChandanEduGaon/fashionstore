@@ -421,24 +421,9 @@ C2. GET /api/orders/{id} (VERIFIED)
 200 { "data": <Order object> }
 The storefront adds ?refresh=1 on the payment return page. The backend accepts it (200, about 1 s); whether it re-checks Cashfree is NOT YET VERIFIED.
 
-C3. Delivery tracking fields (PROPOSED: not in the backend yet)
+C3. Downloads on paid orders: see section F.
 
-The order page shows a timeline: Ordered → Shipped → Out for delivery → Delivered.
-Add these optional fields to the Order object (C1, C2). Any can be null.
-{
-  "fulfillment_status": "processing" | "shipped" | "out_for_delivery" | "delivered",
-  "shipped_at": "2026-12-04T17:26:00Z",
-  "out_for_delivery_at": null,
-  "delivered_at": null,
-  "expected_delivery": null,          // optional date. Without it the site shows shipped_at + 7–8 days
-  "tracking": { "courier": "Delhivery", "number": "DLV5521098734", "url": "https://..." }
-}
-- A step counts as done when its timestamp is set or fulfillment_status has reached it. Setting delivered_at alone marks every step done.
-- "Ordered" uses paid_at, or created_at if paid_at is missing.
-- The timeline is only shown for orders with status "paid".
-- Also accepted: tracking.awb, or top-level courier, tracking_number and tracking_url.
-
-Dev preview: in npm run dev only, the account page lists four sample orders (DEMO-ORDERED, DEMO-SHIPPED, DEMO-OUT-FOR-DELIVERY, DEMO-DELIVERED) from src/dev/mockOrders.js. They are excluded from production builds.
+Dev preview: in npm run dev only, the account page lists two sample orders (DEMO-PAID with downloads, DEMO-PREPARING without) from src/dev/mockOrders.js. They are excluded from production builds.
 
 --------------------------------------------------------------------------------
 D. Webhook
@@ -462,3 +447,54 @@ E. Frontend configuration
 │ VITE_BACKEND_URL     │ Production backend origin; empty = same origin as the site              │
 │ VITE_API_BASE        │ Product catalogue API (default https://ivanascrapper.lootmarket.store/api/v1) │
 └──────────────────────┴──────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+F. Digital products (PROPOSED: what the storefront now expects)
+
+The storefront sells digital products (ebooks, PDF guides, templates, printables, bundles). It keeps the same endpoints and
+reads the fields below. Every new field is optional; the site still works without them, it just shows less.
+
+F1. Product fields (GET /api/v1/products and /api/v1/products/{id})
+Keep: id, name, price, original_price, discount, currency, rating, total_reviews_on_site, thumbnail, images, description,
+specifications, stock/availability, scraped_at (used as "date added" for New Releases).
+Add:
+{
+  "type": "ebook",                 // one of: ebook | guide | template | printable | bundle  (decides the category)
+  "author": "Ivana",               // shown as the byline; falls back to "brand"
+  "formats": ["PDF", "EPUB"],      // or "format": "PDF". Also accepted: "file_type"
+  "pages": 120,
+  "file_size": "2.4 MB",           // or a number of bytes
+  "language": "English",
+  "preview_url": "https://.../sample.pdf"   // optional free sample. Also accepted: "sample_url"
+}
+- Never put the paid file's URL in a product response: the product API is public.
+- Category pages call GET /api/v1/products?type=ebook&limit=100. Please support ?type=; until then the site filters
+  the results itself, and products without a "type" are matched by words in their name.
+- A product with stock.status "out_of_stock" (or availability "unavailable") shows as Unavailable and can't be bought.
+
+F2. Checkout (B1, B2, B3)
+- Items are sent as { "product_id", "quantity": 1 }. No "size". Each product appears at most once.
+- POST /api/checkout no longer sends "address". It sends:
+  { "items": [...], "customer": { "name": "Asha Rao", "phone": "9876543210", "email": "asha@example.com" }, "coupon_code"?: "..." }
+  The backend must stop requiring an address (today it returns 400 "Add a delivery address").
+  Cashfree needs customer_phone, so keep validating name and phone; send field_errors { name, phone } as before.
+- "shipping" can be dropped from responses (the site no longer shows it).
+
+F3. Orders (C1, C2): downloads
+Return "customer" (instead of shipping_address) and, once the order is paid, the files:
+{
+  "id": "ORD-...",
+  "status": "paid",
+  "customer": { "name", "email", "phone" },
+  "downloads": [
+    { "name": "Beginner's Guide", "url": "https://.../download/<signed-token>", "format": "pdf",
+      "file_size": "2.4 MB", "expires_at": "2026-12-14T10:00:00Z" }
+  ],
+  ...
+}
+- Also accepted instead: a "download_url" (plus optional "format", "file_size", "download_expires_at") on each item.
+- Return downloads only when status is "paid", and only to the signed-in owner of the order.
+- URLs should be signed and expiring (for example 24 h–7 days, or a download limit). GET /api/orders/{id}?refresh=1
+  should issue fresh links, because the order page calls it every time it opens.
+- On payment success (webhook D1), email the customer the same download links.
+- Paid but no downloads yet: the order page says the files are being prepared and appear within a few minutes.

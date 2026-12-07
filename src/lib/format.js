@@ -14,5 +14,3 @@ export function formatPrice(value, currency = 'INR') {
   }
   return formatters.get(currency).format(value)
 }
-
-export const FREE_SHIPPING_THRESHOLD = 2999

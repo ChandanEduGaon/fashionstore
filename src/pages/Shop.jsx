@@ -5,7 +5,7 @@ import { ChevronDown, LoaderCircle, X } from 'lucide-react'
 import ProductGrid from '../components/product/ProductGrid'
 import { EmptyState, ErrorState, ProductGridSkeleton } from '../components/ui/States'
 import { fetchProducts, MAX_LIMIT } from '../lib/api'
-import { CATEGORIES, getCategory } from '../lib/categories'
+import { CATEGORIES, getCategory, inCategory } from '../lib/categories'
 import { SORTS, VIEWS, dedupe, displayable } from '../lib/merchandising'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
@@ -33,9 +33,9 @@ export default function Shop() {
     setState({ items: [], total: 0, offset: 0, loading: true, loadingMore: false, error: null })
 
     const run = category
-      ? // No category filter in the API: merge one search per term.
-        Promise.all(category.terms.map((term) => fetchProducts({ q: term, limit: MAX_LIMIT }, { signal }))).then((results) => {
-          const items = displayable(dedupe(results.map((r) => r.items)))
+      ? // Ask the API for this type, then filter here too, in case the API ignores ?type.
+        fetchProducts({ type: category.slug, limit: MAX_LIMIT }, { signal }).then((r) => {
+          const items = displayable(r.items).filter((p) => inCategory(p, category))
           return { items, total: items.length, offset: items.length }
         })
       : fetchProducts({ q: q || undefined, limit: pageSize, offset: 0 }, { signal }).then((r) => ({
@@ -78,9 +78,9 @@ export default function Shop() {
     return list
   }, [state.items, view, sort])
 
-  const title = category?.title || (q ? `“${q}”` : view ? VIEWS[view].title : 'Clothing')
-  const eyebrow = category ? 'Category' : q ? 'Search results' : view ? VIEWS[view].eyebrow : 'The full collection'
-  useDocumentTitle(category?.title || (q ? `Search: ${q}` : view ? VIEWS[view].title : 'Clothing'))
+  const title = category?.title || (q ? `“${q}”` : view ? VIEWS[view].title : 'All Products')
+  const eyebrow = category ? 'Category' : q ? 'Search results' : view ? VIEWS[view].eyebrow : 'The full library'
+  useDocumentTitle(category?.title || (q ? `Search: ${q}` : view ? VIEWS[view].title : 'All Products'))
 
   const canLoadMore = !category && !state.loading && state.offset < state.total
 
@@ -93,7 +93,7 @@ export default function Shop() {
 
   const chips = [
     { label: 'All', to: '/shop', active: !category && !view && !q },
-    { label: 'New Arrivals', to: '/shop?view=new', active: view === 'new' && !category },
+    { label: 'New Releases', to: '/shop?view=new', active: view === 'new' && !category },
     ...CATEGORIES.map((c) => ({ label: c.title, to: `/shop?category=${c.slug}`, active: category?.slug === c.slug })),
     { label: 'Sale', to: '/shop?view=sale', active: view === 'sale' && !category },
   ]
@@ -136,7 +136,7 @@ export default function Shop() {
       <div className="container-luxe pt-6 pb-24">
         <div className="mb-8 flex items-center justify-between gap-4">
           <p className="text-xs text-espresso/70" aria-live="polite">
-            {state.loading ? 'Loading' : `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}`}
+            {state.loading ? 'Loading' : `${products.length} ${products.length === 1 ? 'product' : 'products'}`}
             {q && !state.loading && (
               <button type="button" onClick={() => setParam('q', null)} className="ml-3 inline-flex items-center gap-1 underline decoration-champagne underline-offset-4">
                 Clear search <X size={12} aria-hidden />
@@ -168,14 +168,14 @@ export default function Shop() {
         ) : products.length === 0 ? (
           q || category || view === 'sale' ? (
             <EmptyState
-              title={q ? `Nothing found for “${q}”` : view === 'sale' ? 'No pieces on sale right now' : `No ${category.title.toLowerCase()} just yet`}
-              message={q ? 'Try a different word, or browse the full collection.' : 'We add new pieces often, so please check back soon.'}
-              action={{ label: 'Browse all clothing', to: '/shop' }}
+              title={q ? `Nothing found for “${q}”` : view === 'sale' ? 'Nothing on sale right now' : `No ${category.title.toLowerCase()} just yet`}
+              message={q ? 'Try a different word, or browse the full collection.' : 'We add new products often, so please check back soon.'}
+              action={{ label: 'Browse all products', to: '/shop' }}
             />
           ) : (
             <EmptyState
               title="The new collection is arriving"
-              message="We’re adding new pieces right now. They’ll show up here as soon as they’re ready."
+              message="We’re adding new products right now. They’ll show up here as soon as they’re ready."
               action={{ label: 'Join the list', to: '/#newsletter' }}
             />
           )

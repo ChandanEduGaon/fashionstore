@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertCircle, ChevronDown, LoaderCircle, Lock, Tag, Truck, X } from 'lucide-react'
+import { AlertCircle, Download, LoaderCircle, Lock, Tag, X } from 'lucide-react'
 import ProductImage from '../components/ui/ProductImage'
 import { EmptyState, ErrorState } from '../components/ui/States'
 import { useAuth } from '../context/AuthContext'
@@ -11,14 +11,6 @@ import { openCheckout } from '../lib/cashfree'
 import { formatPrice } from '../lib/format'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
-const STATES = [
-  'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
-  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir',
-  'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya',
-  'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
-  'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
-]
-const ADDRESS_KEY = 'ivanas.address.v1'
 const COUPON_KEY = 'ivanas.coupon.v1' // applied code, kept for this browser session
 const rupees = (paise) => formatPrice(paise / 100)
 
@@ -47,13 +39,6 @@ export default function Checkout() {
   const { cart, removeFromCart } = useStore()
   const location = useLocation()
 
-  const [address, setAddress] = useState(() => {
-    try {
-      return { line1: '', line2: '', city: '', state: '', pincode: '', ...JSON.parse(localStorage.getItem(ADDRESS_KEY) || '{}') }
-    } catch {
-      return { line1: '', line2: '', city: '', state: '', pincode: '' }
-    }
-  })
   const [contact, setContact] = useState({ name: '', phone: '' })
   const [errors, setErrors] = useState({})
   const [quote, setQuote] = useState({ data: null, loading: true, error: null })
@@ -82,7 +67,7 @@ export default function Checkout() {
     if (user) setContact((c) => ({ name: c.name || user.name || '', phone: c.phone || user.phone || '' }))
   }, [user])
 
-  const itemsKey = JSON.stringify(cart.map((l) => [l.product.id, l.size, l.quantity]))
+  const itemsKey = JSON.stringify(cart.map((l) => l.product.id))
 
   // Prices always come from the server, never from the bag.
   useEffect(() => {
@@ -111,12 +96,12 @@ export default function Checkout() {
   if (!cart.length)
     return (
       <div className="container-luxe py-20">
-        <EmptyState title="Your bag is empty" message="Add a few pieces you love, then come back to check out." action={{ label: 'Shop new arrivals', to: '/shop?view=new' }} />
+        <EmptyState title="Your bag is empty" message="Add the products you want, then come back to check out." action={{ label: 'Browse new releases', to: '/shop?view=new' }} />
       </div>
     )
 
   const q = quote.data
-  const keyOf = (u) => `${u.productId}::${u.size || ''}`
+  const keyOf = (u) => String(u.productId)
 
   function update(setter, key) {
     return (e) => {
@@ -149,8 +134,7 @@ export default function Checkout() {
     setPayError('')
     setPaying(true)
     try {
-      localStorage.setItem(ADDRESS_KEY, JSON.stringify(address))
-      const r = await placeOrder(cart, { ...contact, ...address }, couponCode)
+      const r = await placeOrder(cart, { ...contact, email: user.email }, couponCode)
       await openCheckout({ paymentSessionId: r.paymentSessionId, mode: r.mode })
       // With redirectTarget "_self" the browser navigates to Cashfree; nothing more to do here.
     } catch (err) {
@@ -214,46 +198,13 @@ export default function Checkout() {
             </div>
           </section>
 
-          <section aria-labelledby="delivery-title">
-            <h2 id="delivery-title" className="mb-6 border-b border-champagne/50 pb-3 font-serif text-2xl">
-              Delivery address
-            </h2>
-            <div className="grid gap-6 sm:grid-cols-6">
-              <Field id="line1" label="House no., building, street" error={errors.line1} className="sm:col-span-6">
-                <input id="line1" autoComplete="address-line1" value={address.line1} onChange={update(setAddress, 'line1')} className={inputCls(errors.line1)} {...invalid('line1')} />
-              </Field>
-              <Field id="line2" label="Area, landmark (optional)" className="sm:col-span-6">
-                <input id="line2" autoComplete="address-line2" value={address.line2} onChange={update(setAddress, 'line2')} className={inputCls()} />
-              </Field>
-              <Field id="city" label="City" error={errors.city} className="sm:col-span-2">
-                <input id="city" autoComplete="address-level2" value={address.city} onChange={update(setAddress, 'city')} className={inputCls(errors.city)} {...invalid('city')} />
-              </Field>
-              <Field id="state" label="State" error={errors.state} className="sm:col-span-2">
-                <div className="relative">
-                  <select id="state" autoComplete="address-level1" value={address.state} onChange={update(setAddress, 'state')} className={`${inputCls(errors.state)} appearance-none pr-10`} {...invalid('state')}>
-                    <option value="">Select</option>
-                    {STATES.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} className="pointer-events-none absolute top-1/2 right-4 mt-0.5 -translate-y-1/2" aria-hidden />
-                </div>
-              </Field>
-              <Field id="pincode" label="PIN code" error={errors.pincode} className="sm:col-span-2">
-                <input
-                  id="pincode"
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  maxLength={6}
-                  value={address.pincode}
-                  onChange={(e) => {
-                    setAddress((a) => ({ ...a, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) }))
-                    setErrors((er) => ({ ...er, pincode: undefined }))
-                  }}
-                  className={inputCls(errors.pincode)}
-                  {...invalid('pincode')}
-                />
-              </Field>
+          <section aria-labelledby="delivery-title" className="flex items-start gap-4 bg-espresso/[0.03] p-5 text-sm leading-relaxed text-espresso/85">
+            <Download size={18} strokeWidth={1.4} className="mt-0.5 shrink-0 text-champagne" aria-hidden />
+            <div>
+              <h2 id="delivery-title" className="font-medium text-espresso">Instant digital delivery</h2>
+              <p className="mt-1">
+                Nothing is shipped. As soon as your payment is confirmed, your files are ready to download on the order page and in My Account, and the links are emailed to <span className="font-medium">{user.email}</span>.
+              </p>
             </div>
           </section>
         </div>
@@ -276,7 +227,7 @@ export default function Checkout() {
                 {q.unavailable.length > 0 && (
                   <div className="mb-6 border-l-2 border-champagne bg-espresso/[0.03] p-4" role="alert">
                     <p className="flex items-center gap-2 text-sm font-medium">
-                      <AlertCircle size={15} aria-hidden /> Some pieces need your attention
+                      <AlertCircle size={15} aria-hidden /> Some products need your attention
                     </p>
                     <ul className="mt-3 space-y-2 text-xs">
                       {q.unavailable.map((u) => {
@@ -306,13 +257,9 @@ export default function Checkout() {
                     <li key={keyOf(l)} className="flex gap-4 py-4 first:pt-0">
                       <div className="relative w-16 shrink-0">
                         <ProductImage sources={l.image ? [l.image] : []} alt="" className="aspect-[3/4]" />
-                        <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-espresso px-1 text-[0.625rem] text-ivory tabular-nums">
-                          {l.quantity}
-                        </span>
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2 text-sm leading-snug">{l.name}</p>
-                        {l.size && <p className="mt-1 text-xs text-espresso/70">Size {l.size}</p>}
                       </div>
                       <p className="text-sm tabular-nums">{rupees(l.linePaise)}</p>
                     </li>
@@ -385,25 +332,11 @@ export default function Checkout() {
                       <dd className="tabular-nums">−{rupees(q.discountPaise)}</dd>
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <dt className="text-espresso/75">Shipping</dt>
-                    <dd className="tabular-nums">{q.shippingPaise ? rupees(q.shippingPaise) : 'Free'}</dd>
-                  </div>
-                  {q.shippingPaise > 0 && q.freeShippingThresholdPaise > q.subtotalPaise && (
-                    <p className="text-xs text-espresso/70">Add {rupees(q.freeShippingThresholdPaise - q.subtotalPaise)} more for complimentary shipping.</p>
-                  )}
                   <div className="flex items-baseline justify-between border-t border-champagne/50 pt-4">
                     <dt className="label">Total</dt>
                     <dd className="font-serif text-3xl tabular-nums">{rupees(q.totalPaise)}</dd>
                   </div>
                 </dl>
-                )}
-
-                {q.lines.length > 0 && (
-                  <p className="mt-5 flex items-start gap-2.5 bg-espresso/[0.03] px-4 py-3 text-xs leading-relaxed text-espresso/85">
-                    <Truck size={15} strokeWidth={1.4} className="mt-px shrink-0 text-champagne" aria-hidden />
-                    <span>Delivery expected within 7 to 8 days after your order ships.</span>
-                  </p>
                 )}
 
                 {payError && (

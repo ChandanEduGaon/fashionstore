@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { fetchProduct, stockNote } from '../lib/api'
+import { fetchProduct } from '../lib/api'
 
 /**
  * Bag and wishlist hold saved snapshots, so their stock can be stale.
  * This fetches the live product record for each id (cached for a minute)
- * so pages can show current stock and per-size availability.
+ * so pages can show whether each product is still available.
  */
 const TTL = 60_000
 const cache = new Map() // id → { at, promise }
@@ -38,16 +38,12 @@ export function useLiveProducts(ids, enabled = true) {
 }
 
 /**
- * Stock state of a bag line from its live product.
+ * Availability of a bag line from its live product.
  * Returns { soldOut, note } — note is shopper-facing text or null.
  */
-export function lineStock(liveProduct, size) {
+export function lineStock(liveProduct) {
   if (!liveProduct) return { soldOut: false, note: null }
   if (liveProduct.gone) return { soldOut: true, note: 'No longer available' }
-  if (!liveProduct.inStock) return { soldOut: true, note: 'Out of stock' }
-  if (size && liveProduct.sizes?.length) {
-    const s = liveProduct.sizes.find((x) => x.label === size)
-    if (s && !s.available) return { soldOut: true, note: `Size ${size} is out of stock` }
-  }
-  return { soldOut: false, note: stockNote(liveProduct.stock) }
+  if (!liveProduct.inStock) return { soldOut: true, note: 'Currently unavailable' }
+  return { soldOut: false, note: null }
 }

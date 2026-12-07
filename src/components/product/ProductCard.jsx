@@ -1,68 +1,20 @@
-import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Heart, LoaderCircle, Plus, X } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Check, Heart, Plus } from 'lucide-react'
 import ProductImage from '../ui/ProductImage'
 import Price from '../ui/Price'
 import { useStore } from '../../context/StoreContext'
-import { fetchProduct, prefetchProduct, stockNote } from '../../lib/api'
+import { prefetchProduct } from '../../lib/api'
 
 const productPath = (id) => `/product/${encodeURIComponent(id)}`
 
 export default function ProductCard({ product, index = 0, priority = false }) {
-  const { toggleWishlist, isWishlisted, addToCart } = useStore()
-  const [status, setStatus] = useState('idle') // idle | loading | sizes | error
-  const [detail, setDetail] = useState(null)
-  const [message, setMessage] = useState('')
-  const controllerRef = useRef(null)
+  const { toggleWishlist, isWishlisted, addToCart, isInCart, setCartOpen } = useStore()
   const wished = isWishlisted(product.id)
+  const inBag = isInCart(product.id)
   const soldOut = product.inStock === false
-  const note = stockNote(product.stock)
   const canBuy = product.price != null && !soldOut
-
-  // Quick Add: sizes exist only on the detail record, so fetch it on demand.
-  async function quickAdd() {
-    if (!canBuy || status === 'loading') return
-    controllerRef.current?.abort()
-    const controller = new AbortController()
-    controllerRef.current = controller
-    setStatus('loading')
-    try {
-      const full = await fetchProduct(product.id, { signal: controller.signal })
-      if (!full.inStock) {
-        setMessage('Currently out of stock')
-        setStatus('error')
-        return
-      }
-      if (full.price == null) {
-        setMessage('Price unavailable')
-        setStatus('error')
-        return
-      }
-      const open = full.sizes.filter((s) => s.available)
-      if (full.sizes.length && !open.length) {
-        setMessage('Currently out of stock')
-        setStatus('error')
-        return
-      }
-      if (full.sizes.length > 1) {
-        setDetail(full)
-        setStatus('sizes')
-        return
-      }
-      addToCart(full, { size: open[0]?.label || null })
-      setStatus('idle')
-    } catch (err) {
-      if (err?.name === 'AbortError') return
-      setMessage(err?.isNotFound ? 'No longer available' : 'Couldn’t add. Try again.')
-      setStatus('error')
-    }
-  }
-
-  function chooseSize(size) {
-    addToCart(detail, { size })
-    setStatus('idle')
-  }
+  const meta = [product.formats?.join(', '), product.pages && `${product.pages} pages`].filter(Boolean).join(' · ')
 
   const label = [product.brand, product.name].filter(Boolean).join(', ')
 
@@ -93,7 +45,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
           />
           {soldOut && (
             <span className="label pointer-events-none absolute inset-x-0 bottom-0 bg-espresso/85 py-2.5 text-center text-[0.625rem] text-ivory">
-              Out of stock
+              Unavailable
             </span>
           )}
         </Link>
@@ -116,66 +68,20 @@ export default function ProductCard({ product, index = 0, priority = false }) {
           </motion.span>
         </button>
 
-        {/* Quick add — always visible on touch, revealed on hover for pointer devices */}
+        {/* Add to bag: always visible on touch, revealed on hover for pointer devices */}
         {canBuy && (
           <div className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
-            <AnimatePresence mode="wait" initial={false}>
-              {status === 'sizes' && detail ? (
-                <motion.div
-                  key="sizes"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 8 }}
-                  className="bg-ivory/95 p-3 backdrop-blur-sm"
-                >
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="label text-[0.625rem]">Select size</span>
-                    <button type="button" onClick={() => setStatus('idle')} aria-label="Close size selection" className="-m-2 p-2">
-                      <X size={14} strokeWidth={1.5} />
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {detail.sizes.map((s) => (
-                      <button
-                        key={s.label}
-                        type="button"
-                        onClick={() => chooseSize(s.label)}
-                        disabled={!s.available}
-                        aria-label={s.available ? `Add size ${s.label}` : `Size ${s.label} unavailable`}
-                        className="min-h-9 min-w-9 border border-espresso/25 px-2 text-xs transition-colors hover:border-espresso hover:bg-espresso hover:text-ivory disabled:pointer-events-none disabled:text-espresso/35 disabled:line-through"
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.button
-                  key="add"
-                  type="button"
-                  onClick={status === 'error' ? () => setStatus('idle') : quickAdd}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className={`label flex min-h-11 w-full items-center justify-center gap-2 bg-ivory/95 text-[0.625rem] text-espresso backdrop-blur-sm transition-all duration-500 hover:bg-espresso hover:text-ivory ${
-                    status === 'idle'
-                      ? 'lg:translate-y-2 lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100'
-                      : ''
-                  }`}
-                  aria-live="polite"
-                >
-                  {status === 'loading' ? (
-                    <LoaderCircle size={14} className="animate-spin" aria-label="Adding" />
-                  ) : status === 'error' ? (
-                    message
-                  ) : (
-                    <>
-                      <Plus size={13} strokeWidth={1.5} aria-hidden /> Quick add
-                    </>
-                  )}
-                </motion.button>
-              )}
-            </AnimatePresence>
+            <button
+              type="button"
+              onClick={() => (inBag ? setCartOpen(true) : addToCart(product))}
+              className={`label flex min-h-11 w-full items-center justify-center gap-2 bg-ivory/95 text-[0.625rem] text-espresso backdrop-blur-sm transition-all duration-500 hover:bg-espresso hover:text-ivory ${
+                inBag ? '' : 'lg:translate-y-2 lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100'
+              }`}
+              aria-label={inBag ? `${product.name} is in your bag. View bag` : `Add ${product.name} to bag`}
+            >
+              {inBag ? <Check size={13} strokeWidth={1.5} aria-hidden /> : <Plus size={13} strokeWidth={1.5} aria-hidden />}
+              {inBag ? 'In your bag' : 'Add to bag'}
+            </button>
           </div>
         )}
       </div>
@@ -186,12 +92,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
         <div className="mt-1">
           <Price price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
         </div>
-        {note && !soldOut && (
-          <span className="flex items-center gap-1.5 text-xs text-espresso/80">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden />
-            {note}
-          </span>
-        )}
+        {meta && <span className="text-xs text-espresso/70">{meta}</span>}
       </Link>
     </motion.article>
   )

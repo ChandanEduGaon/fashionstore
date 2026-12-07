@@ -40,7 +40,7 @@ export default function SearchOverlay({ open, onClose }) {
         </div>
         <form onSubmit={submit} role="search" className="mx-auto mt-2 max-w-3xl">
           <label htmlFor="site-search" className="label text-espresso/70">
-            Search the collection
+            Search the store
           </label>
           <div className="mt-4 flex items-center border-b border-espresso">
             <input
@@ -49,7 +49,7 @@ export default function SearchOverlay({ open, onClose }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Product or brand"
+              placeholder="Title or author"
               className="w-full bg-transparent py-3 font-serif text-3xl placeholder:text-espresso/35 focus:outline-none sm:text-5xl"
               autoComplete="off"
             />

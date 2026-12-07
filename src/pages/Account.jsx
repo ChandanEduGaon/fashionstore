@@ -8,8 +8,7 @@ import { EmptyState, ErrorState } from '../components/ui/States'
 import { fetchOrders } from '../lib/shop'
 import { formatPrice } from '../lib/format'
 
-const STAGE = { shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered' }
-const STATUS = { paid: 'Confirmed', pending: 'Awaiting payment', failed: 'Payment failed', expired: 'Expired', cancelled: 'Not completed' }
+const STATUS = { paid: 'Ready to download', pending: 'Awaiting payment', failed: 'Payment failed', expired: 'Expired', cancelled: 'Not completed' }
 const date = (ms) => new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
 function Orders() {
@@ -38,7 +37,7 @@ function Orders() {
                 {o.isDemo && <span className="label text-[0.5625rem] text-champagne">Sample</span>}
               </p>
               <p className="mt-1 text-xs whitespace-nowrap text-espresso/70">
-                {date(o.createdAt)} · {o.items.reduce((n, i) => n + i.quantity, 0)} {o.items.length === 1 && o.items[0].quantity === 1 ? 'piece' : 'pieces'}
+                {date(o.createdAt)} · {o.items.length} {o.items.length === 1 ? 'product' : 'products'}
               </p>
             </div>
             <span className="self-start text-right font-serif text-xl whitespace-nowrap tabular-nums sm:order-3 sm:self-center">{formatPrice(o.totalPaise / 100)}</span>
@@ -46,7 +45,7 @@ function Orders() {
               className={`label inline-flex items-center gap-2 justify-self-start text-[0.625rem] whitespace-nowrap sm:order-2 sm:justify-self-end ${o.status === 'paid' ? 'text-espresso' : 'text-espresso/70'}`}
             >
               <span className={`inline-block h-1.5 w-1.5 rounded-full ${o.status === 'paid' ? 'bg-champagne' : 'bg-espresso/30'}`} aria-hidden />
-              {(o.status === 'paid' && STAGE[o.tracking?.stageKey]) || STATUS[o.status] || o.status}
+              {STATUS[o.status] || o.status}
             </span>
             <ArrowRight size={15} strokeWidth={1.3} className="justify-self-end transition-transform group-hover:translate-x-1 sm:order-4" aria-hidden />
           </Link>
@@ -70,7 +69,7 @@ export default function Account() {
         <p className="label text-espresso/70">My Account</p>
         <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl">Welcome</h1>
         <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-          Sign in with your email to track orders and check out faster. No password needed.
+          Sign in with your email to download your purchases and check out faster. No password needed.
         </p>
         <Link to="/login?next=/account" className="btn-primary mt-10">
           Sign in or create account

@@ -24,12 +24,12 @@ export default function Home() {
         <ProductShowcase
           id="new-arrivals"
           eyebrow="Just in"
-          title="New Arrivals"
-          description="Just in. The newest pieces in the store."
+          title="New Releases"
+          description="The newest ebooks, guides and templates in the store."
           catalog={catalog}
           select={byNewest}
           limit={8}
-          action={{ label: 'Shop all new arrivals', to: '/shop?view=new' }}
+          action={{ label: 'See all new releases', to: '/shop?view=new' }}
         />
       )}
       <FeaturedCollection />
@@ -38,7 +38,7 @@ export default function Home() {
           id="best-sellers"
           eyebrow="Most loved"
           title="Best Sellers"
-          description="Our customers’ favourites, based on reviews and ratings."
+          description="Our readers’ favourites, based on reviews and ratings."
           catalog={catalog}
           select={byPopularity}
           limit={10}

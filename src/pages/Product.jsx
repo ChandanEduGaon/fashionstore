@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Heart, Minus, Plus, RotateCcw, Ruler, Star, Truck } from 'lucide-react'
+import { Check, Download, FileText, Heart, Lock, Mail, Star } from 'lucide-react'
 import ProductGallery from '../components/product/ProductGallery'
 import ProductReviews from '../components/product/ProductReviews'
 import ProductShowcase from '../components/home/ProductShowcase'
@@ -12,9 +11,9 @@ import { useAsync } from '../hooks/useAsync'
 import { useCatalog } from '../hooks/useCatalog'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useStore } from '../context/StoreContext'
-import { fetchProduct, stockNote } from '../lib/api'
+import { fetchProduct } from '../lib/api'
 import { byNewest } from '../lib/merchandising'
-import { formatPrice, FREE_SHIPPING_THRESHOLD } from '../lib/format'
+import { categoryOf } from '../lib/categories'
 
 function ProductSkeleton() {
   return (
@@ -34,19 +33,9 @@ export default function Product() {
   const { id } = useParams()
   const { data: product, error, loading, reload } = useAsync((signal) => fetchProduct(id, { signal }), [id])
   const catalog = useCatalog()
-  const { addToCart, toggleWishlist, isWishlisted } = useStore()
-  const [size, setSize] = useState(null)
-  const [quantity, setQuantity] = useState(1)
-  const [sizeError, setSizeError] = useState(false)
+  const { addToCart, toggleWishlist, isWishlisted, isInCart, setCartOpen } = useStore()
 
   useDocumentTitle(product?.name || (error ? 'Product unavailable' : null))
-
-  useEffect(() => {
-    setQuantity(1)
-    setSizeError(false)
-    const only = product?.sizes.length === 1 && product.sizes[0].available ? product.sizes[0].label : null
-    setSize(only)
-  }, [product])
 
   if (loading && !product) return <ProductSkeleton />
 
@@ -55,12 +44,12 @@ export default function Product() {
       <div className="container-luxe py-20">
         {error.isNotFound ? (
           <EmptyState
-            title="This piece is no longer available"
-            message="It may have sold out or been taken down. Have a look at what’s new instead."
-            action={{ label: 'Shop new arrivals', to: '/shop?view=new' }}
+            title="This product is no longer available"
+            message="It may have been taken down. Have a look at what’s new instead."
+            action={{ label: 'Browse new releases', to: '/shop?view=new' }}
           />
         ) : (
-          <ErrorState title="We couldn’t load this piece" message={error.message} onRetry={reload} />
+          <ErrorState title="We couldn’t load this product" message={error.message} onRetry={reload} />
         )}
       </div>
     )
@@ -68,24 +57,19 @@ export default function Product() {
 
   const p = product
   const wished = isWishlisted(p.id)
-  const needsSize = p.sizes.length > 1
-  const soldOut = !p.inStock || (p.sizes.length > 0 && p.sizes.every((s) => !s.available))
+  const soldOut = !p.inStock
   const canBuy = p.price != null && !soldOut
-
-  // Size guide from the real per-size measurements, when the source provides them.
-  const measured = p.sizes.filter((s) => s.measurements.length)
-  const guideColumns = [...new Set(measured.flatMap((s) => s.measurements.map((m) => m.name)))]
-
-  function handleAdd() {
-    if (needsSize && !size) return setSizeError(true)
-    addToCart(p, { size, quantity })
-  }
+  const inBag = isInCart(p.id)
+  const category = categoryOf(p)
 
   const details = [
-    ['Colour', p.color],
-    ['Material', p.material],
+    ['Author', p.author],
+    ['Type', category?.title],
+    ['Format', p.formats.join(', ')],
+    ['Pages', p.pages],
+    ['File size', p.fileSize],
+    ['Language', p.language],
     ...p.specifications.map(([k, v]) => [k, String(v)]),
-    ['Sold by', p.seller],
   ].filter(([, v]) => v)
 
   return (
@@ -98,7 +82,7 @@ export default function Product() {
             </li>
             <li aria-hidden>/</li>
             <li>
-              <Link to="/shop" className="hover:text-espresso">Clothing</Link>
+              <Link to={category ? `/shop?category=${category.slug}` : '/shop'} className="hover:text-espresso">{category?.title || 'All Products'}</Link>
             </li>
             <li aria-hidden>/</li>
             <li className="line-clamp-1 text-espresso" aria-current="page">{p.name || 'Product'}</li>
@@ -118,7 +102,7 @@ export default function Product() {
           >
             <div>
               {p.brand && <p className="label text-espresso/70">{p.brand}</p>}
-              <h1 className="mt-3 font-serif text-[2.125rem] leading-[1.08] sm:text-[2.75rem]">{p.name || 'Untitled piece'}</h1>
+              <h1 className="mt-3 font-serif text-[2.125rem] leading-[1.08] sm:text-[2.75rem]">{p.name || 'Untitled'}</h1>
 
               {p.rating != null && (
                 <p className="mt-4 flex items-center gap-2 text-xs text-espresso/75">
@@ -138,71 +122,35 @@ export default function Product() {
 
               <div className="mt-6">
                 <Price price={p.price} originalPrice={p.originalPrice} discount={p.discount} currency={p.currency} size="lg" />
-                {stockNote(soldOut ? { status: 'out_of_stock' } : p.stock) && (
+                {soldOut && (
                   <p className="mt-3 flex items-center gap-2 text-sm text-espresso/85" role="status">
-                    <span className={`inline-block h-1.5 w-1.5 rounded-full ${soldOut ? 'bg-espresso/50' : 'bg-champagne'}`} aria-hidden />
-                    {stockNote(soldOut ? { status: 'out_of_stock' } : p.stock)}
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-espresso/50" aria-hidden />
+                    Currently unavailable
+                  </p>
+                )}
+                {(p.formats.length > 0 || p.pages || p.fileSize) && (
+                  <p className="mt-4 flex items-center gap-2 text-sm text-espresso/80">
+                    <FileText size={15} strokeWidth={1.3} aria-hidden />
+                    {[p.formats.join(', '), p.pages && `${p.pages} pages`, p.fileSize].filter(Boolean).join(' · ')}
                   </p>
                 )}
               </div>
 
               <div className="mt-8 space-y-7 border-t border-champagne/50 pt-7">
-                {p.color && (
-                  <p className="text-sm">
-                    <span className="label mr-3 text-[0.625rem] text-espresso/70">Colour</span>
-                    {p.color}
-                  </p>
-                )}
-
-                {p.sizes.length > 0 && (
-                  <fieldset>
-                    <legend className="label mb-3 flex w-full items-center justify-between text-[0.625rem] text-espresso/70">
-                      <span>
-                        Size {size && <span className="ml-2 text-espresso">{size}</span>}
-                      </span>
-                    </legend>
-                    <div className="flex flex-wrap gap-2">
-                      {p.sizes.map((s) => (
-                        <button
-                          key={s.label}
-                          type="button"
-                          aria-pressed={size === s.label}
-                          disabled={!s.available}
-                          aria-label={s.available ? `Size ${s.label}` : `Size ${s.label}, unavailable`}
-                          onClick={() => {
-                            setSize(s.label)
-                            setSizeError(false)
-                          }}
-                          className={`min-h-11 min-w-12 border px-4 text-sm transition-colors duration-300 disabled:cursor-not-allowed disabled:border-espresso/10 disabled:text-espresso/35 disabled:line-through ${
-                            size === s.label ? 'border-espresso bg-espresso text-ivory' : 'border-espresso/25 hover:border-espresso'
-                          }`}
-                        >
-                          {s.label}
-                        </button>
-                      ))}
-                    </div>
-                    {sizeError && (
-                      <p className="mt-3 text-xs text-espresso" role="alert">
-                        Please select a size.
-                      </p>
-                    )}
-                  </fieldset>
-                )}
-
                 <div className="flex gap-3">
-                  <div className="flex items-center border border-espresso/25" role="group" aria-label="Quantity">
-                    <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="Decrease quantity" className="flex h-12 w-11 items-center justify-center disabled:opacity-30">
-                      <Minus size={14} strokeWidth={1.3} />
-                    </button>
-                    <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">
-                      {quantity}
-                    </span>
-                    <button type="button" onClick={() => setQuantity((q) => Math.min(10, q + 1))} disabled={quantity >= 10} aria-label="Increase quantity" className="flex h-12 w-11 items-center justify-center disabled:opacity-30">
-                      <Plus size={14} strokeWidth={1.3} />
-                    </button>
-                  </div>
-                  <button type="button" onClick={handleAdd} disabled={!canBuy} className="btn-primary flex-1 px-4 whitespace-nowrap">
-                    {p.price == null ? 'Price unavailable' : soldOut ? 'Out of stock' : 'Add to bag'}
+                  <button
+                    type="button"
+                    onClick={() => (inBag ? setCartOpen(true) : addToCart(p))}
+                    disabled={!canBuy}
+                    className="btn-primary flex-1 gap-2 px-4 whitespace-nowrap"
+                  >
+                    {p.price == null ? 'Price unavailable' : soldOut ? 'Unavailable' : inBag ? (
+                      <>
+                        <Check size={15} aria-hidden /> In your bag
+                      </>
+                    ) : (
+                      'Add to bag'
+                    )}
                   </button>
                   <button
                     type="button"
@@ -214,23 +162,26 @@ export default function Product() {
                     <Heart size={18} strokeWidth={1.3} className={wished ? 'fill-espresso' : ''} />
                   </button>
                 </div>
+                {p.previewUrl && (
+                  <a href={p.previewUrl} target="_blank" rel="noopener noreferrer" className="btn-outline w-full gap-2">
+                    <FileText size={14} aria-hidden /> Read a free sample
+                  </a>
+                )}
               </div>
 
-              <ul className={`mt-8 grid ${guideColumns.length ? "grid-cols-3" : "grid-cols-2"} gap-3 border-y border-champagne/50 py-5 text-center text-[0.6875rem] leading-snug text-espresso/75`}>
+              <ul className="mt-8 grid grid-cols-3 gap-3 border-y border-champagne/50 py-5 text-center text-[0.6875rem] leading-snug text-espresso/75">
                 <li className="flex flex-col items-center gap-2">
-                  <Truck size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
-                  Free shipping over {formatPrice(FREE_SHIPPING_THRESHOLD)}
+                  <Download size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
+                  Instant download
                 </li>
                 <li className="flex flex-col items-center gap-2">
-                  <RotateCcw size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
-                  Easy returns
+                  <Mail size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
+                  Links sent by email
                 </li>
-                {guideColumns.length > 0 && (
-                  <li className="flex flex-col items-center gap-2">
-                    <Ruler size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
-                    Size guide below
-                  </li>
-                )}
+                <li className="flex flex-col items-center gap-2">
+                  <Lock size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
+                  Secure payment
+                </li>
               </ul>
 
               <div className="mt-2">
@@ -251,42 +202,15 @@ export default function Product() {
                     </dl>
                   </Accordion>
                 )}
-                {guideColumns.length > 0 && (
-                  <Accordion title="Size guide">
-                    <div className="-mx-1 overflow-x-auto px-1">
-                      <table className="w-full min-w-max text-left text-xs tabular-nums">
-                        <thead>
-                          <tr className="border-b border-champagne/50">
-                            <th scope="col" className="label py-2 pr-4 text-[0.625rem]">Size</th>
-                            {guideColumns.map((c) => (
-                              <th key={c} scope="col" className="py-2 pr-4 font-medium whitespace-nowrap">{c}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-champagne/30">
-                          {measured.map((s) => (
-                            <tr key={s.label} className={size === s.label ? 'bg-espresso/[0.04]' : ''}>
-                              <th scope="row" className="py-2 pr-4 font-medium">{s.label}</th>
-                              {guideColumns.map((c) => (
-                                <td key={c} className="py-2 pr-4 text-espresso/80">{s.measurements.find((m) => m.name === c)?.value ?? '-'}</td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <p className="mt-3 text-xs text-espresso/70">Garment measurements as listed by the maker.</p>
-                  </Accordion>
-                )}
-                <Accordion title="Shipping & returns">
+                <Accordion title="Delivery & refunds">
                   <p>
-                    Free shipping on orders above {formatPrice(FREE_SHIPPING_THRESHOLD)}. Dispatched in 2–4 business days, delivered in 7–10 business days across India.{' '}
+                    This is a digital product. Nothing is shipped: after payment your files are ready to download from the order page and My Account, and the links are emailed to you.{' '}
                     <Link to="/pages/shipping-policy" className="underline decoration-champagne underline-offset-4">
-                      Shipping policy
+                      Delivery policy
                     </Link>
                   </p>
                   <p className="mt-3">
-                    Unworn items with tags and original packaging can be returned within 7 days of delivery.{' '}
+                    Because files can’t be returned once downloaded, refunds are given for duplicate payments, faulty files or files that never reached you.{' '}
                     <Link to="/pages/refund-policy" className="underline decoration-champagne underline-offset-4">
                       Refund & cancellation policy
                     </Link>
@@ -301,7 +225,7 @@ export default function Product() {
       <ProductReviews productId={p.id} />
 
       <ProductShowcase
-        eyebrow="Complete the look"
+        eyebrow="Keep reading"
         title="You may also like"
         catalog={catalog}
         select={(items) => byNewest(items.filter((i) => i.id !== p.id))}

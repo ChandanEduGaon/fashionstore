@@ -1,7 +1,8 @@
 /**
  * Product API service layer.
  * Endpoints (read-only, no auth, open CORS) — see api-doc.md:
- *   GET /products              ?limit(1–100)&offset&q&source&latest
+ *   GET /products              ?limit(1–100)&offset&q&type&latest
+ * Products are digital (ebooks, PDFs, templates…). See api-doc.md "Digital products".
  *   GET /products/{id}
  *   GET /products/{id}/reviews ?limit(1–100)&offset&has_images
  * Any field may be null (or [] / {} for lists). Nothing here invents values.
@@ -74,39 +75,28 @@ function imageSources(img) {
   return [str(img.url), str(img.source_url)].filter(Boolean)
 }
 
-/**
- * Sizes come only from the detail response: a `size` string and `variants[]`
- * (shape not documented). We extract plain strings only and never invent sizes.
- */
-function parseSizes(size, variants) {
-  const out = []
-  const push = (label, extra = {}) => {
-    const v = str(label)
-    if (!v) return
-    const existing = out.find((x) => x.label.toLowerCase() === v.toLowerCase())
-    if (existing) Object.assign(existing, extra)
-    else out.push({ label: v, available: true, measurements: [], ...extra })
-  }
-  // Variants first: when present they carry per-size availability and measurements.
-  if (Array.isArray(variants)) {
-    for (const v of variants) {
-      if (typeof v === 'string') push(v)
-      else if (v && typeof v === 'object') {
-        const measurements = Array.isArray(v.measurements)
-          ? v.measurements
-              .filter((m) => str(m?.name) && str(m?.displayText))
-              .map((m) => ({ name: m.name.trim(), value: m.displayText.trim(), type: str(m.type) }))
-          : []
-        push(typeof v.label === 'string' ? v.label : v.size, { available: v.available !== false, measurements })
-      }
-    }
-  }
-  if (typeof size === 'string') size.split(/[,|/;]+/).forEach((s) => push(s))
-  return out
+// Internal codes that carry no meaning for a buyer.
+const HIDDEN_SPECS = /(^|s)id$/i
+
+/** "2.4 MB" stays as is; a byte count becomes "2.4 MB". */
+function formatFileSize(v) {
+  if (typeof v === 'string') return str(v)
+  const n = num(v)
+  if (n == null || n <= 0) return null
+  const units = ['bytes', 'KB', 'MB', 'GB']
+  let i = 0
+  let x = n
+  while (x >= 1024 && i < units.length - 1) (x /= 1024), i++
+  return `${i ? x.toFixed(x < 10 ? 1 : 0) : x} ${units[i]}`
 }
 
-// Internal catalogue codes that carry no meaning for a shopper.
-const HIDDEN_SPECS = /(^|\s)id$|body or garment size|net quantity unit/i
+const lower = (v) => str(v)?.toLowerCase() ?? null
+
+/** formats: "PDF" | "PDF, EPUB" | ["PDF", "EPUB"] → ["PDF", "EPUB"] */
+function parseFormats(v) {
+  const list = Array.isArray(v) ? v : typeof v === 'string' ? v.split(/[,|/]+/) : []
+  return [...new Set(list.map((f) => str(String(f ?? ''))?.toUpperCase()).filter(Boolean))]
+}
 
 function isInStock(availability) {
   if (!availability) return true // unknown → don't block the customer
@@ -172,7 +162,6 @@ export function normalizeProduct(raw) {
     totalReviews: num(raw.total_reviews_on_site),
     reviewsSaved: num(raw.reviews_saved),
     scrapedAt: str(raw.scraped_at),
-    sourceWebsite: str(raw.source_website),
     images,
     // detail-only fields
     description: str(raw.description),
@@ -181,11 +170,15 @@ export function normalizeProduct(raw) {
     availability: str(raw.availability),
     stock: parseStock(raw.stock, str(raw.availability)),
     inStock: parseStock(raw.stock, str(raw.availability)).status !== 'out_of_stock',
-    color: str(raw.color),
-    material: str(raw.material),
-    sizes: parseSizes(raw.size, raw.variants),
-    seller: str(raw.seller?.name),
     specifications,
+    // digital product fields (api-doc.md "Digital products"); all optional
+    type: lower(raw.type) || lower(raw.product_type),
+    author: str(raw.author) || str(raw.brand),
+    formats: parseFormats(raw.formats ?? raw.format ?? raw.file_type),
+    pages: num(raw.pages),
+    fileSize: formatFileSize(raw.file_size),
+    language: str(raw.language),
+    previewUrl: str(raw.preview_url) || str(raw.sample_url),
   }
 }
 
@@ -194,10 +187,10 @@ export const isDisplayable = (p) => Boolean(p && p.id && p.name)
 
 /* ------------------------------------------------------------- endpoints */
 
-export async function fetchProducts({ limit = 24, offset = 0, q, source, latest = true } = {}, opts) {
+export async function fetchProducts({ limit = 24, offset = 0, q, type, latest = true } = {}, opts) {
   const body = await request(
     '/products',
-    { limit: Math.min(Math.max(1, limit), MAX_LIMIT), offset, q, source, latest: latest ? 'true' : undefined },
+    { limit: Math.min(Math.max(1, limit), MAX_LIMIT), offset, q, type, latest: latest ? 'true' : undefined },
     opts,
   )
   const items = Array.isArray(body?.data) ? body.data.map(normalizeProduct).filter(Boolean) : []

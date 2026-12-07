@@ -18,10 +18,10 @@ export default function FeaturedCollection() {
             <motion.div style={{ y }} className="h-[114%]">
               <EditorialImage
                 id={MEDIA.featured}
-                alt="A woman in a relaxed ivory shirt and sunglasses"
+                alt="A laptop and notebook on a tidy desk"
                 sizes="(min-width: 1024px) 58vw, 100vw"
                 className="h-full w-full"
-                imgClassName="object-[50%_30%]"
+                imgClassName="object-center"
               />
             </motion.div>
           </div>
@@ -30,25 +30,25 @@ export default function FeaturedCollection() {
         <div className="lg:col-span-5">
           <Reveal>
             <p className="label flex items-center gap-3 text-espresso/70">
-              <span className="h-px w-8 bg-champagne" aria-hidden /> The Featured Collection
+              <span className="h-px w-8 bg-champagne" aria-hidden /> Ready when you are
             </p>
           </Reveal>
           <Reveal delay={0.1}>
             <h2 id="featured-title" className="mt-6 font-serif text-[2.75rem] leading-[1] sm:text-6xl lg:text-[4.5rem]">
-              Easy to wear, <em className="italic">every day.</em>
+              Download now, <em className="italic">read anywhere.</em>
             </h2>
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-7 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-              Relaxed shirts, soft trousers and light layers in ivory and warm neutral shades. The kind of clothes you keep reaching for, and still feel good in.
+              Every purchase is delivered instantly as a download, with the links emailed to you as well. Open your files on your phone, tablet or laptop, or print them at home.
             </p>
           </Reveal>
           <Reveal delay={0.3} className="mt-10 flex flex-wrap items-center gap-8">
             <Link to="/shop?view=new" className="btn-primary">
-              Discover the collection
+              See what’s new
             </Link>
             <Link to="/collections" className="label link-underline">
-              All collections
+              All categories
             </Link>
           </Reveal>
         </div>

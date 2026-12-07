@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 const StoreContext = createContext(null)
 
-const CART_KEY = 'ivanas.cart.v1'
+const CART_KEY = 'ivanas.cart.v2' // v2: digital products, one copy per product
 const WISHLIST_KEY = 'ivanas.wishlist.v1'
 
 function readStorage(key) {
@@ -28,10 +28,13 @@ export function snapshot(product) {
     discount: product.discount,
     currency: product.currency,
     images: product.images?.slice(0, 1) ?? [],
+    type: product.type ?? null,
+    formats: product.formats ?? [],
   }
 }
 
-const lineKey = (id, size) => `${id}::${size || ''}`
+// A digital product is bought once: one line per product, quantity always 1.
+const lineKey = (id) => String(id)
 
 export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => readStorage(CART_KEY))
@@ -54,24 +57,14 @@ export function StoreProvider({ children }) {
     }
   }, [wishlist])
 
-  const addToCart = useCallback((product, { size = null, quantity = 1, open = true } = {}) => {
+  const addToCart = useCallback((product, { open = true } = {}) => {
     if (!product?.id || product.price == null) return
-    const key = lineKey(product.id, size)
-    setCart((lines) => {
-      const existing = lines.find((l) => l.key === key)
-      if (existing) {
-        return lines.map((l) => (l.key === key ? { ...l, quantity: Math.min(10, l.quantity + quantity) } : l))
-      }
-      return [...lines, { key, size, quantity, product: snapshot(product) }]
-    })
+    const key = lineKey(product.id)
+    setCart((lines) => (lines.some((l) => l.key === key) ? lines : [...lines, { key, quantity: 1, product: snapshot(product) }]))
     if (open) setCartOpen(true)
   }, [])
 
-  const updateQuantity = useCallback((key, quantity) => {
-    setCart((lines) =>
-      quantity <= 0 ? lines.filter((l) => l.key !== key) : lines.map((l) => (l.key === key ? { ...l, quantity: Math.min(10, quantity) } : l)),
-    )
-  }, [])
+  const isInCart = useCallback((id) => cart.some((l) => l.key === lineKey(id)), [cart])
 
   const removeFromCart = useCallback((key) => setCart((lines) => lines.filter((l) => l.key !== key)), [])
   const clearCart = useCallback(() => setCart([]), [])
@@ -95,14 +88,14 @@ export function StoreProvider({ children }) {
       cartOpen,
       setCartOpen,
       addToCart,
-      updateQuantity,
+      isInCart,
       removeFromCart,
       clearCart,
       wishlist,
       isWishlisted,
       toggleWishlist,
     }
-  }, [cart, cartOpen, addToCart, updateQuantity, removeFromCart, clearCart, wishlist, isWishlisted, toggleWishlist])
+  }, [cart, cartOpen, addToCart, isInCart, removeFromCart, clearCart, wishlist, isWishlisted, toggleWishlist])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

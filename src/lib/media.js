@@ -1,6 +1,6 @@
 /**
  * Editorial (non-product) photography for brand storytelling.
- * Product imagery always comes from the Product API.
+ * Product covers always come from the Product API.
  */
 const unsplash = (id, w = 1400) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`
@@ -11,12 +11,12 @@ export const editorialImage = (id) => ({
 })
 
 export const MEDIA = {
-  hero: '1571513722275-4b41940f54b8',
-  featured: '1617019114583-affb34d1b3cd',
-  story: '1558769132-cb1aea458c5e',
-  dresses: '1595777457583-95e059d581b8',
-  tops: '1564257631407-4deb1f99d992',
-  coords: '1515372039744-b8f02a3ae446',
-  ethnic: '1583391733956-3750e0ff4e8b',
-  western: '1475180098004-ca77a66827be',
+  hero: '1481627834876-b7833e8f5570', // library shelves
+  featured: '1499750310107-5fef28a66643', // laptop and notebook on a desk
+  story: '1455390582262-044cdead277a', // writing in a notebook
+  ebooks: '1512820790803-83ca734da794', // stack of books
+  guides: '1434030216411-0b793f4b4173', // studying with notes
+  templates: '1586281380349-632531db7ed4', // laptop workspace
+  printables: '1517842645767-c639042777db', // open planner
+  bundles: '1524995997946-a1c2e315a42f', // bookshelf
 }

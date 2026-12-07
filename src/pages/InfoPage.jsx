@@ -7,7 +7,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 const NAV = [
   ['about', 'Our Story'],
   ['contact', 'Contact Us'],
-  ['shipping-policy', 'Shipping Policy'],
+  ['shipping-policy', 'Shipping & Delivery'],
   ['refund-policy', 'Refund & Cancellation'],
   ['privacy', 'Privacy Policy'],
   ['terms', 'Terms & Conditions'],

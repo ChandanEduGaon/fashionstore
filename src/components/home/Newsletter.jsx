@@ -26,7 +26,7 @@ export default function Newsletter() {
           Be the first to <em className="italic">know.</em>
         </h2>
         <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-          Hear about new arrivals and offers before anyone else. We only email when we have something worth sharing.
+          Hear about new releases and offers before anyone else. We only email when we have something worth sharing.
         </p>
 
         <div className="mt-10 w-full max-w-lg">

@@ -1,4 +1,4 @@
-# Ivana's Store — Women's Fashion Storefront
+# Ivana's Store — Digital Products Storefront (ebooks, PDFs, templates)
 
 React · Vite · Tailwind CSS v4 · Framer Motion · Lucide · React Router
 

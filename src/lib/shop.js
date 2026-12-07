@@ -6,9 +6,8 @@ import { api } from './http'
 
 const paise = (rupees) => Math.round(Number(rupees || 0) * 100)
 
-/** Bag lines → POST /api/checkout/quote "items". Order matters: item_errors refer to it by index. */
-export const toBackendItems = (cart) =>
-  cart.map((l) => ({ product_id: l.product.id, size: l.size || undefined, quantity: l.quantity }))
+/** Bag lines → POST /api/checkout/quote "items". Order matters: item_errors refer to it by index. Digital: always 1 copy. */
+export const toBackendItems = (cart) => cart.map((l) => ({ product_id: l.product.id, quantity: 1 }))
 
 function fromQuote(d) {
   return {
@@ -17,20 +16,17 @@ function fromQuote(d) {
       name: i.name,
       brand: i.brand ?? null,
       image: i.image_url ?? null,
-      size: i.size ?? null,
-      quantity: i.quantity,
+      quantity: i.quantity ?? 1,
       unitPaise: paise(i.unit_price),
-      linePaise: paise(i.line_total),
+      linePaise: paise(i.line_total ?? i.unit_price),
     })),
     unavailable: [],
     subtotalPaise: paise(d?.subtotal),
     discountPaise: paise(d?.discount),
-    shippingPaise: paise(d?.shipping),
     totalPaise: paise(d?.total),
     currency: d?.currency || 'INR',
     coupon: d?.coupon?.code ? { code: d.coupon.code, description: d.coupon.description ?? null } : null,
     message: d?.message ?? null,
-    freeShippingThresholdPaise: null, // not provided by the backend
   }
 }
 
@@ -45,14 +41,12 @@ function fromItemErrors(err, cart) {
     lines: [],
     unavailable: list.map((e) => {
       const line = cart[e.index]
-      return { key: line?.key ?? `item-${e.index}`, productId: line?.product.id ?? e.product_id, size: line?.size ?? null, reason: e.error }
+      return { key: line?.key ?? `item-${e.index}`, productId: line?.product.id ?? e.product_id, reason: e.error }
     }),
     subtotalPaise: 0,
     discountPaise: 0,
-    shippingPaise: 0,
     totalPaise: 0,
     currency: 'INR',
-    freeShippingThresholdPaise: null,
   }
 }
 
@@ -79,12 +73,15 @@ export async function applyCoupon(code, cart) {
   return fromQuote(await api('/checkout/coupon', { method: 'POST', body: { coupon_code: code, items: toBackendItems(cart) } }))
 }
 
-/** Create the order + Cashfree session. Throws with err.quote when bag items have problems. */
-export async function placeOrder(cart, address, couponCode) {
+/**
+ * Create the order + Cashfree session. Throws with err.quote when bag items have problems.
+ * Digital orders send the buyer's contact details only, no delivery address (api-doc.md "Digital products").
+ */
+export async function placeOrder(cart, customer, couponCode) {
   try {
     const r = await api('/checkout', {
       method: 'POST',
-      body: { items: toBackendItems(cart), address, ...(couponCode ? { coupon_code: couponCode } : {}) },
+      body: { items: toBackendItems(cart), customer, ...(couponCode ? { coupon_code: couponCode } : {}) },
     })
     const paymentSessionId = r?.payment_session_id ?? r?.paymentSessionId ?? r?.payment?.payment_session_id
     const orderId = r?.order_id ?? r?.orderId ?? r?.order?.id
@@ -101,10 +98,30 @@ export async function placeOrder(cart, address, couponCode) {
   }
 }
 
+/**
+ * Downloads of a paid order: order.downloads[], or a download_url on each item (api-doc.md "Digital products").
+ * Each → { name, url, format, size, expiresAt }.
+ */
+function fromDownloads(o) {
+  const list = Array.isArray(o.downloads) ? o.downloads : []
+  const fromItems = (o.items || [])
+    .filter((i) => i?.download_url)
+    .map((i) => ({ name: i.name, url: i.download_url, format: i.format, file_size: i.file_size, expires_at: i.download_expires_at }))
+  return [...list, ...fromItems]
+    .filter((d) => d && typeof d.url === 'string' && d.url)
+    .map((d) => ({
+      name: d.name || d.file_name || 'Download',
+      url: d.url,
+      format: d.format ? String(d.format).toUpperCase() : null,
+      size: typeof d.file_size === 'string' ? d.file_size : null,
+      expiresAt: d.expires_at ?? null,
+    }))
+}
+
 /** Backend order (snake_case, rupees) → the shape the order pages use. */
 export function fromOrder(o) {
   if (!o) return null
-  const a = o.shipping_address || o.address || {}
+  const c = o.customer || o.shipping_address || o.address || {}
   return {
     id: o.id,
     status: o.status,
@@ -115,53 +132,21 @@ export function fromOrder(o) {
       name: i.name,
       brand: i.brand ?? null,
       image: i.image_url ?? null,
-      size: i.size ?? null,
-      quantity: i.quantity,
+      quantity: i.quantity ?? 1,
       unitPaise: paise(i.unit_price),
-      linePaise: paise(i.line_total ?? i.unit_price * i.quantity),
+      linePaise: paise(i.line_total ?? i.unit_price),
     })),
     subtotalPaise: paise(o.subtotal),
     discountPaise: paise(o.discount),
     couponCode: o.coupon_code ?? null,
-    shippingPaise: paise(o.shipping),
     totalPaise: paise(o.total),
-    name: a.name,
-    phone: a.phone,
-    address: { line1: a.line1, line2: a.line2, city: a.city, state: a.state, pincode: a.pincode },
+    name: c.name ?? null,
+    phone: c.phone ?? null,
+    email: c.email ?? o.email ?? null,
+    downloads: fromDownloads(o),
     // payment_error is a technical provider message; it is logged, not shown to customers.
     paymentError: o.payment_error ?? null,
-    tracking: fromTracking(o),
     isDemo: Boolean(o.__demo),
-  }
-}
-
-/**
- * Delivery progress: Ordered → Shipped → Out for delivery → Delivered.
- * Reads fulfillment_status and the *_at timestamps (proposed backend fields, api-doc.md C3);
- * a later timestamp also implies the earlier steps are done.
- */
-export const DELIVERY_STEPS = [
-  { key: 'ordered', label: 'Ordered' },
-  { key: 'shipped', label: 'Shipped' },
-  { key: 'out_for_delivery', label: 'Out for delivery' },
-  { key: 'delivered', label: 'Delivered' },
-]
-const STAGE_FROM_STATUS = { processing: 0, confirmed: 0, packed: 0, shipped: 1, in_transit: 1, out_for_delivery: 2, delivered: 3 }
-
-function fromTracking(o) {
-  const at = [o.paid_at ?? o.created_at, o.shipped_at, o.out_for_delivery_at, o.delivered_at].map((v) => v ?? null)
-  const byTime = at.reduce((last, v, i) => (v ? i : last), 0)
-  const byStatus = STAGE_FROM_STATUS[String(o.fulfillment_status || '').toLowerCase()] ?? 0
-  const stage = Math.max(byTime, byStatus)
-  const t = o.tracking || {}
-  return {
-    stage, // index into DELIVERY_STEPS
-    stageKey: DELIVERY_STEPS[stage].key,
-    steps: DELIVERY_STEPS.map((s, i) => ({ ...s, at: at[i], done: i <= stage })),
-    courier: t.courier ?? o.courier ?? null,
-    number: t.number ?? t.awb ?? o.tracking_number ?? null,
-    url: t.url ?? o.tracking_url ?? null,
-    expectedBy: o.expected_delivery ?? null,
   }
 }
 

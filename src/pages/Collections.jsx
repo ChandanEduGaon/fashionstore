@@ -6,16 +6,16 @@ import { CATEGORIES } from '../lib/categories'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export default function Collections() {
-  useDocumentTitle('Collections')
+  useDocumentTitle('Categories')
   return (
     <div className="pb-24">
       <header className="container-luxe pt-12 pb-14 text-center lg:pt-16 lg:pb-20">
-        <p className="label text-espresso/70">The Collections</p>
+        <p className="label text-espresso/70">Categories</p>
         <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl lg:text-7xl">
-          Shop by <em className="italic">style.</em>
+          Shop by <em className="italic">type.</em>
         </h1>
         <p className="mx-auto mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
-          Five collections to browse. Pick one and find something that feels like you.
+          Ebooks, guides, templates, printables and bundles. Pick a category and find something worth learning.
         </p>
       </header>
 

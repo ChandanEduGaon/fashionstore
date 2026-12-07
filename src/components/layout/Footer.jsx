@@ -5,13 +5,13 @@ import { CATEGORIES } from '../../lib/categories'
 const COLUMNS = [
   {
     title: 'Shop',
-    links: [{ label: 'New Arrivals', to: '/shop?view=new' }, ...CATEGORIES.map((c) => ({ label: c.title, to: `/shop?category=${c.slug}` })), { label: 'Sale', to: '/shop?view=sale' }],
+    links: [{ label: 'New Releases', to: '/shop?view=new' }, ...CATEGORIES.map((c) => ({ label: c.title, to: `/shop?category=${c.slug}` })), { label: 'Sale', to: '/shop?view=sale' }],
   },
   {
     title: 'Customer Care',
     links: [
       { label: 'Contact Us', to: '/pages/contact' },
-      { label: 'Shipping Policy', to: '/pages/shipping-policy' },
+      { label: 'Shipping & Delivery Policy', to: '/pages/shipping-policy' },
       { label: 'Refund/Cancellation Policy', to: '/pages/refund-policy' },
       { label: 'My Account', to: '/account' },
     ],
@@ -20,7 +20,7 @@ const COLUMNS = [
     title: 'The House',
     links: [
       { label: 'Our Story', to: '/pages/about' },
-      { label: 'Collections', to: '/collections' },
+      { label: 'Categories', to: '/collections' },
       { label: 'Wishlist', to: '/wishlist' },
       { label: 'Privacy Policy', to: '/pages/privacy' },
       { label: 'Terms & Conditions', to: '/pages/terms' },
@@ -41,7 +41,7 @@ export default function Footer() {
         <div className="md:col-span-5">
           <Logo light align="start" />
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-ivory/75">
-            Women’s clothing for real life. Dresses, kurtas, co-ords and tops picked for comfort, quality and a fit you’ll feel good in.
+            Ebooks, PDF guides, templates and printables. Pay securely and download instantly.
           </p>
           <ul className="mt-8 flex gap-6">
             {SOCIAL.map((s) => (

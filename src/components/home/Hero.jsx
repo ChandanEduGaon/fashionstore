@@ -23,33 +23,33 @@ export default function Hero() {
         <div className="relative z-10 lg:col-span-5 lg:pr-4">
           <motion.p {...rise(0.1)} className="label flex items-center gap-3 text-espresso/70">
             <span className="h-px w-10 bg-champagne" aria-hidden />
-            New for Winter 2026
+            Instant digital downloads
           </motion.p>
           <motion.h1
             id="hero-title"
             {...rise(0.2)}
             className="mt-6 font-serif text-[3.25rem] leading-[0.95] font-normal tracking-[-0.01em] sm:text-7xl lg:text-[5.25rem] xl:text-[6rem]"
           >
-            Clothes you’ll
+            Learn something
             <br />
-            <em className="font-normal italic">love</em> to wear.
+            <em className="font-normal italic">new</em> tonight.
           </motion.h1>
           <motion.p {...rise(0.35)} className="mt-7 max-w-sm text-[0.9375rem] leading-relaxed text-espresso/75">
-            Dresses, kurtas, co-ord sets and everyday tops. Comfortable pieces that look just as good at work as they do at dinner.
+            Ebooks, PDF guides, templates and printables. Pay once, download straight away, and keep them on any device.
           </motion.p>
           <motion.div {...rise(0.5)} className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link to="/shop?view=new" className="btn-primary">
-              Shop New Arrivals
+              Browse New Releases
             </Link>
             <Link to="/collections" className="btn-outline">
-              Explore Collections
+              Shop by Category
             </Link>
           </motion.div>
           <motion.dl {...rise(0.65)} className="mt-14 hidden grid-cols-3 gap-6 border-t border-champagne/50 pt-6 lg:grid">
             {[
-              ['Dresses', 'Day to night'],
-              ['Ethnic', 'Kurtas & sarees'],
-              ['Co-ords', 'Matched sets'],
+              ['Ebooks', 'PDF & EPUB'],
+              ['Guides', 'Step by step'],
+              ['Templates', 'Ready to use'],
             ].map(([t, d]) => (
               <div key={t}>
                 <dt className="font-serif text-xl">{t}</dt>
@@ -78,11 +78,11 @@ export default function Hero() {
               <motion.div initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 2.2, ease }} className="h-full w-full">
                 <EditorialImage
                   id={MEDIA.hero}
-                  alt="A woman in a tailored ivory blazer"
+                  alt="Shelves of books in a quiet library"
                   priority
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   className="h-full w-full"
-                  imgClassName="object-[50%_25%]"
+                  imgClassName="object-center"
                 />
               </motion.div>
             </motion.div>
@@ -91,8 +91,8 @@ export default function Hero() {
             {...rise(1)}
             className="label mt-4 flex items-center justify-between text-[0.625rem] text-espresso/70 sm:ml-[12%] lg:ml-[14%]"
           >
-            <span>Look 01: The ivory blazer</span>
-            <span className="tabular-nums">01 / 05</span>
+            <span>Pay once · Download instantly</span>
+            <span>PDF · EPUB · ZIP</span>
           </motion.p>
         </div>
       </div>

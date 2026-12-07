@@ -4,7 +4,6 @@
  * sections: [heading, body]. body is a paragraph string, or an array whose items are
  * paragraph strings or string arrays (rendered as a bulleted list).
  */
-import { FREE_SHIPPING_THRESHOLD, formatPrice } from './format'
 
 export const BUSINESS = {
   name: 'Ivana’s Store',
@@ -15,25 +14,24 @@ export const BUSINESS = {
 }
 
 const UPDATED = '7 December 2026'
-const FREE = formatPrice(FREE_SHIPPING_THRESHOLD)
 const MAIL = BUSINESS.email
 
 export const PAGES = {
   about: {
     eyebrow: 'The House',
     title: 'Our Story',
-    intro: 'Ivana’s Store was founded on a simple idea: that beautiful clothing should be part of everyday life, not saved for someday.',
+    intro: 'Ivana’s Store was founded on a simple idea: useful knowledge should be easy to find, easy to afford and ready the moment you need it.',
     sections: [
-      ['What we sell', 'Dresses, tops, co-ord sets and ethnic wear, all in one place. We choose every piece for comfort, quality and how good it makes you feel.'],
-      ['Our style', 'Modern and feminine, but never fussy. Clothes that are easy to move in, fabrics that feel nice, and small details you notice the second time you look.'],
-      ['Be updated with trends', 'Fashion moves quickly. We keep our collection fresh so you can discover what’s new without ever losing sight of what suits you.'],
+      ['What we sell', 'Digital products only: ebooks, PDF guides, templates, planners, printables and bundles. Everything is delivered as a download, so there is nothing to ship and nothing to wait for.'],
+      ['How we choose', 'Every product has to be practical. Clear writing, sensible layouts and files that work on the devices you already use.'],
+      ['Always growing', 'We add new titles regularly. Join our newsletter to hear about new releases and offers first.'],
     ],
   },
 
   contact: {
     eyebrow: 'Customer Care',
     title: 'Contact Us',
-    intro: 'Questions about an order, a size or a return? Write to us and we’ll help.',
+    intro: 'Questions about an order, a download or a refund? Write to us and we’ll help.',
     details: [
       ['Business name', BUSINESS.legalName],
       ['Email', MAIL, `mailto:${MAIL}`],
@@ -41,12 +39,12 @@ export const PAGES = {
       ['Website', BUSINESS.website, 'https://www.ivanas.store'],
     ],
     sections: [
-      ['Order help', [
-        'Please include your order number in your email so we can find your order quickly. You can see every order, its status and its delivery address in My Account.',
+      ['Order and download help', [
+        'Please include your order number in your email so we can find your order quickly. You can see every order and download your files again from My Account.',
         'We reply to emails on business days (Monday to Saturday), usually within 24–48 hours.',
       ]],
-      ['Returns and refunds', 'To start a return or cancel an order, email us with your order number. Our Refund & Cancellation Policy sets out how returns and refunds work.'],
-      ['Sizing advice', 'Each product page lists the sizes available for that piece, with garment measurements where the maker provides them. If you’re between sizes, write to us and we’ll help you choose.'],
+      ['Download problems', 'If a file won’t download or open, email us with your order number and the device you’re using. We’ll send you a fresh link or a working file.'],
+      ['Refunds', 'Our Refund & Cancellation Policy explains when a digital purchase can be refunded and how to ask for one.'],
     ],
   },
 
@@ -58,38 +56,37 @@ export const PAGES = {
     sections: [
       ['Who we are', `${BUSINESS.website} is run by ${BUSINESS.legalName}, ${BUSINESS.address}. In this policy, “we”, “us” and “our” mean ${BUSINESS.name}.`],
       ['Information we collect', [
-        'We collect only what we need to run your account and deliver your orders:',
+        'We collect only what we need to run your account and deliver your purchases:',
         [
           'Account details: your email address, and your name and mobile number if you give them.',
-          'Order details: your name, mobile number, delivery address, the items you buy and the amounts you pay.',
+          'Order details: your name, email address, mobile number, the products you buy, the amounts you pay and a record of your downloads.',
           'Newsletter: your email address, if you subscribe.',
           'Messages: anything you send us when you contact customer care.',
-          'Technical data: basic information your browser sends, such as device type and IP address, which our hosting provider uses to serve the site securely.',
+          'Technical data: basic information your browser sends, such as device type and IP address, which our hosting provider uses to serve the site and download links securely.',
         ],
       ]],
       ['Payments', 'Payments are processed by Cashfree Payments. You enter your card, UPI, net banking or wallet details on Cashfree’s secure page; we never see or store them. We receive only the payment status and a transaction reference for your order.'],
       ['How we use your information', [
         [
           'To create and manage your account and sign you in.',
-          'To process, ship and deliver your orders, and to send order and delivery updates.',
-          'To handle returns, refunds, cancellations and customer care requests.',
+          'To process your orders and email you your download links and receipts.',
+          'To handle refunds, cancellations and customer care requests.',
           'To send our newsletter, only if you subscribe.',
-          'To prevent fraud, keep the site secure and meet our legal and tax obligations.',
+          'To prevent fraud and unauthorised sharing of files, keep the site secure and meet our legal and tax obligations.',
         ],
       ]],
       ['Who we share it with', [
         'We do not sell or rent your personal information. We share it only as needed to run the store:',
         [
-          'Courier and logistics partners, who receive your name, phone number and address to deliver your order.',
           'Cashfree Payments, to process your payment and any refund.',
-          'Hosting and technology providers that run this website for us.',
+          'Email, hosting and file-storage providers that run this website and deliver your downloads.',
           'Government or law enforcement authorities, when the law requires it.',
         ],
       ]],
-      ['Cookies and browser storage', 'We use a cookie to keep you signed in. Your shopping bag, wishlist and saved delivery address are stored in your own browser so they are still there when you come back. You can clear these at any time in your browser settings.'],
-      ['How long we keep it', 'We keep account and order information for as long as your account is active and for as long as we need it for tax, accounting and legal purposes. Newsletter emails are kept until you unsubscribe.'],
+      ['Cookies and browser storage', 'We use a cookie to keep you signed in. Your shopping bag and wishlist are stored in your own browser so they are still there when you come back. You can clear these at any time in your browser settings.'],
+      ['How long we keep it', 'We keep account and order information for as long as your account is active, so you can download your purchases again, and for as long as we need it for tax, accounting and legal purposes. Newsletter emails are kept until you unsubscribe.'],
       ['Your choices', `You can view your orders in My Account, unsubscribe from the newsletter at any time, and ask us to correct or delete your personal information by emailing ${MAIL}. Some order records must be kept for legal reasons even after an account is closed.`],
-      ['Security', 'We use HTTPS across the site and limit access to personal information to the people who need it to run the store. No system is completely secure, but we take reasonable care to protect your information.'],
+      ['Security', 'We use HTTPS across the site, deliver files through private download links, and limit access to personal information to the people who need it to run the store. No system is completely secure, but we take reasonable care to protect your information.'],
       ['Grievance officer', `If you have a concern about your personal information, contact our grievance officer: Ivana, ${BUSINESS.legalName}, ${BUSINESS.address}. Email: ${MAIL}. We will acknowledge your complaint within 48 hours and resolve it within 30 days.`],
       ['Changes to this policy', 'We may update this policy from time to time. The date at the top of this page shows when it was last changed.'],
     ],
@@ -99,25 +96,35 @@ export const PAGES = {
     eyebrow: 'Legal',
     title: 'Terms & Conditions',
     updated: UPDATED,
-    intro: `These terms apply to your use of ${BUSINESS.website} and to every order you place with us. By using the site or placing an order, you agree to them.`,
+    intro: `These terms apply to your use of ${BUSINESS.website} and to every purchase you make from us. By using the site or placing an order, you agree to them.`,
     sections: [
       ['About us', `${BUSINESS.website} is owned and run by ${BUSINESS.legalName}, ${BUSINESS.address}. You can reach us at ${MAIL}.`],
+      ['What we sell', 'We sell digital products only, such as ebooks, PDF guides, templates, planners and printables. No physical item is shipped. Each product page lists the file format and, where relevant, the page count and file size, so you can check that it suits your device before you buy.'],
       ['Using the site', [
         'You must be at least 18 years old, or use the site with the involvement of a parent or guardian, to place an order.',
         'You agree to give accurate details, to keep your account secure, and not to misuse the site, for example by trying to disrupt it, access it without permission or place fraudulent orders.',
       ]],
-      ['Products and pricing', [
-        'We try to show products, colours and sizes as accurately as possible. Colours can look slightly different depending on your screen, and handcrafted or printed pieces can vary a little from the photographs.',
-        'All prices are in Indian Rupees (INR) and include applicable taxes unless stated otherwise. Shipping charges, if any, are shown at checkout before you pay. Prices and availability can change without notice.',
+      ['Prices and payment', [
+        'All prices are in Indian Rupees (INR) and include applicable taxes unless stated otherwise. Prices can change without notice, but the price shown at checkout is the price you pay.',
+        'Your order is confirmed only after your payment has been successfully received through Cashfree Payments.',
+        'We may refuse or cancel an order if a price or product description was clearly wrong, or if we suspect fraud. If we cancel an order you have paid for, we refund the full amount to your original payment method.',
       ]],
-      ['Orders and payment', [
-        'Your order is confirmed only after your payment has been successfully received through Cashfree Payments. We accept prepaid orders only; cash on delivery is not available.',
-        'We may refuse or cancel an order if an item is out of stock, if a price or product description was clearly wrong, or if we suspect fraud. If we cancel an order you have paid for, we refund the full amount to your original payment method.',
+      ['Delivery', 'After your payment is confirmed, your files are available to download from the order page and My Account, and the download links are emailed to you. Our Shipping & Delivery Policy has the details.'],
+      ['Your licence to use the files', [
+        `When you buy a product, you get a personal, non-exclusive, non-transferable licence to download and use it for your own personal use. The content remains the property of ${BUSINESS.name} or its authors.`,
+        'You may not:',
+        [
+          'share, upload, resell, sublicense or give away the files or download links;',
+          'copy the content into another product, course or publication; or',
+          'remove copyright notices or claim the content as your own.',
+        ],
+        'Templates may be edited and used for your own projects. If a product comes with different licence terms, such as a commercial-use licence, those terms are shown on its product page and apply instead.',
       ]],
       ['Coupons', 'Coupon codes are subject to their own conditions, such as a minimum order value or an expiry date. Only one coupon can be used per order, and coupons have no cash value.'],
-      ['Shipping, returns and refunds', 'Delivery is covered by our Shipping Policy. Cancellations, returns and refunds are covered by our Refund & Cancellation Policy. Both form part of these terms.'],
-      ['Intellectual property', `All content on this site, including photographs, text, logos and design, belongs to ${BUSINESS.name} or its licensors. You may not copy or reuse it without our written permission.`],
-      ['Limitation of liability', 'To the extent the law allows, our liability for any order is limited to the amount you paid for it. We are not responsible for delays or failures caused by events beyond our reasonable control, such as courier disruptions, natural events or network outages.'],
+      ['Refunds', 'Cancellations and refunds are covered by our Refund & Cancellation Policy, which forms part of these terms.'],
+      ['Content and results', 'Our products are for general information and education. They are not professional, legal, medical or financial advice, and we can’t guarantee any particular result from using them.'],
+      ['Intellectual property', `All content on this site and in our products, including text, images, logos, designs and files, belongs to ${BUSINESS.name} or its licensors and is protected by copyright law. Sharing or distributing our files without permission may lead to your account being closed and legal action.`],
+      ['Limitation of liability', 'To the extent the law allows, our liability for any order is limited to the amount you paid for it. We are not responsible for problems caused by your device, software or internet connection, or by events beyond our reasonable control.'],
       ['Governing law', 'These terms are governed by the laws of India. Any dispute is subject to the exclusive jurisdiction of the courts at Gurugram, Haryana.'],
       ['Changes to these terms', 'We may update these terms from time to time. The version on this page at the time you place an order applies to that order.'],
     ],
@@ -127,61 +134,65 @@ export const PAGES = {
     eyebrow: 'Customer Care',
     title: 'Refund & Cancellation Policy',
     updated: UPDATED,
-    intro: 'Changed your mind, or something isn’t right? Here’s how cancellations, returns and refunds work.',
+    intro: 'Our products are digital files that are delivered instantly and can’t be returned. Here’s when we give refunds, and how to ask for one.',
     sections: [
-      ['Cancelling an order', [
-        `You can cancel an order free of charge any time before it ships. Email ${MAIL} with your order number and we will confirm the cancellation.`,
-        'For a cancelled prepaid order, the full amount is refunded to your original payment method within 5–7 business days.',
-        'Once an order has shipped it can no longer be cancelled, but you can return it after delivery as described below.',
+      ['Cancellations', [
+        'Because your files are made available as soon as your payment is confirmed, an order can’t be cancelled once it has been paid for.',
+        'If your payment fails or is left incomplete, no order is created. If money was taken from your account for a failed payment, it is usually returned automatically by your bank or Cashfree within 5–7 business days. If it isn’t, email us and we’ll help.',
       ]],
-      ['Returns', [
-        'You can return items within 7 days of delivery, as long as:',
+      ['When you can get a refund', [
+        'We give a full refund if:',
         [
-          'they are unworn, unwashed and unaltered;',
-          'all original tags are attached; and',
-          'they are in their original packaging.',
+          'you were charged more than once for the same order;',
+          'the file is faulty, damaged or won’t open, and we can’t send you a working copy within 3 business days;',
+          'you didn’t receive your download links and we can’t fix this within 3 business days; or',
+          'the product is materially different from its description on the product page.',
         ],
-        'Items bought on sale, and innerwear and accessories, can be returned only if they arrive damaged, defective or wrong.',
+        'Please tell us about the problem within 7 days of your purchase.',
       ]],
-      ['How to return', [
+      ['When we can’t give a refund', [
+        'Because digital files can’t be returned once downloaded, we can’t give refunds:',
         [
-          `Email ${MAIL} within 7 days of delivery with your order number, the items you want to return and the reason.`,
-          'We will confirm the return and arrange a pickup, or share the return address if pickup isn’t available at your pincode.',
-          'Pack the items securely with their tags and original packaging.',
-          'Once the return reaches us, we check it, usually within 2 business days, and email you to let you know whether it has been approved.',
+          'if you change your mind after buying;',
+          'if you bought the wrong product or bought a product twice by mistake and have already downloaded it;',
+          'if the file format doesn’t suit your device, when the format was shown on the product page; or',
+          'after 7 days from the date of purchase.',
+        ],
+        'If you buy a product twice by mistake and haven’t downloaded the second copy, write to us and we’ll refund it.',
+      ]],
+      ['How to ask for a refund', [
+        [
+          `Email ${MAIL} with your order number, the product name and a short description of the problem. Screenshots help.`,
+          'We reply within 1–2 business days. Where we can fix the problem by sending a new file or link, we’ll do that first.',
+          'If your refund is approved, we’ll confirm by email.',
         ],
       ]],
-      ['Refunds', [
-        'Approved refunds go back to your original payment method (card, UPI, net banking or wallet) within 5–7 business days of approval. Your bank may take a few extra days to show the credit.',
-        'Shipping charges paid on the original order are not refunded, unless the item was damaged, defective or wrong.',
-        'If a coupon was used, the refund is the amount you actually paid for the item.',
-      ]],
-      ['Damaged, defective or wrong items', `If your order arrives damaged or defective, or you received the wrong item, email ${MAIL} within 48 hours of delivery with your order number and photos of the item and packaging. We will arrange a free replacement or a full refund, including shipping charges.`],
-      ['Exchanges', 'Need a different size? Return the item as described above and place a new order for the size you want. This way you get the new size as soon as possible, while stock lasts.'],
-      ['Returns we can’t accept', 'Items that are worn, washed, altered, missing their tags, or sent back after the 7-day window can’t be accepted and will be sent back to you.'],
+      ['How refunds are paid', 'Approved refunds are paid to your original payment method (card, UPI, net banking or wallet) within 5–7 business days of approval. Your bank may take a few extra days to show the credit. If a coupon was used, the refund is the amount you actually paid.'],
+      ['After a refund', 'Once a product is refunded, your licence to use it ends and its download links are switched off. Please delete any copies you downloaded.'],
     ],
   },
 
   'shipping-policy': {
     eyebrow: 'Customer Care',
-    title: 'Shipping Policy',
+    title: 'Shipping & Delivery Policy',
     updated: UPDATED,
-    intro: `We deliver across India. Orders above ${FREE} ship free.`,
+    intro: 'Everything we sell is a digital product. Nothing is shipped: your files are delivered online, straight after payment.',
     sections: [
-      ['Where we deliver', 'We ship to most serviceable pincodes across India through trusted courier partners. We do not ship outside India at the moment.'],
-      ['Shipping charges', `Shipping is free on orders above ${FREE}. For smaller orders, any shipping charge is shown at checkout before you pay.`],
-      ['Dispatch and delivery times', [
+      ['No physical shipping', 'We do not ship any physical goods, so there are no shipping charges, courier fees or delivery addresses. You can buy from anywhere in India.'],
+      ['How you receive your files', [
         [
-          'Orders are packed and dispatched within 2–4 business days of payment.',
-          'After dispatch, delivery usually takes 7–10 business days, depending on your location.',
-          'Business days are Monday to Saturday, excluding public holidays.',
+          'Once your payment is confirmed, the order page shows a download button for each file.',
+          'We also email the download links to the email address you signed in with.',
+          'You can download your files again at any time from My Account.',
         ],
-        'These timelines are estimates. Sale periods, festivals, weather or courier disruptions can occasionally cause delays.',
       ]],
-      ['Payment', 'We accept prepaid orders only, through Cashfree Payments (cards, UPI, net banking and wallets). Cash on delivery is not available.'],
-      ['Tracking your order', 'Once your order ships, you can follow its progress from Ordered to Shipped, Out for delivery and Delivered in My Account.'],
-      ['Delivery address', 'Please check your address, pincode and mobile number carefully at checkout. We are not responsible for delays or failed deliveries caused by an incorrect or incomplete address. If a parcel is returned to us undelivered, we will contact you to arrange delivery again.'],
-      ['Damaged parcels', `If your parcel looks damaged or tampered with when it arrives, please refuse it or take photos before opening, and email ${MAIL} within 48 hours of delivery. Our Refund & Cancellation Policy explains what happens next.`],
+      ['Delivery time', [
+        'Delivery is usually instant, within a few minutes of a successful payment.',
+        `In rare cases, such as a delay in confirming your payment, it can take up to 24 hours. If you haven’t received your files after 24 hours, email ${MAIL} with your order number and we’ll send them to you directly.`,
+      ]],
+      ['Download links', 'For security, each download link may expire after a period of time or a set number of downloads. You can always get a fresh link by opening the order in My Account, or by writing to us.'],
+      ['Before you buy', 'Each product page lists the file format (for example PDF, EPUB or ZIP) and, where relevant, the page count and file size. Please check that your device has an app that can open that format. Most phones, tablets and computers can open PDF files without any extra app.'],
+      ['Wrong email address?', `Your download links are sent to the email address you signed in with. If you can’t find them, check your spam or promotions folder, or email ${MAIL} and we’ll resend them.`],
     ],
   },
 }
@@ -190,6 +201,7 @@ export const PAGES = {
 export const PAGE_REDIRECTS = {
   'shipping-returns': 'shipping-policy',
   shipping: 'shipping-policy',
+  delivery: 'shipping-policy',
   refund: 'refund-policy',
   returns: 'refund-policy',
 }
