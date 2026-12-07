@@ -13,6 +13,7 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 const Login = lazy(() => import('./pages/Login'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 const Order = lazy(() => import('./pages/Order'))
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 const page = (Component) => (
   <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
@@ -23,6 +24,7 @@ const page = (Component) => (
 export default function App() {
   return (
     <Routes>
+      <Route path="admin/*" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><AdminApp /></Suspense>} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="shop" element={page(Shop)} />
