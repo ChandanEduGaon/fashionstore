@@ -8,7 +8,7 @@
  */
 const CACHE = 'ivs-product-images-v2'
 const MAX_ENTRIES = 250
-const IMAGE_HOSTS = ['api.ivanas.store', 'ivanascrapper.lootmarket.store']
+const IMAGE_HOSTS = ['api.ivanas.store']
 
 self.addEventListener('install', () => self.skipWaiting())
 
