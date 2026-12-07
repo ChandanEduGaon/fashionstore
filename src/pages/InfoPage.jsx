@@ -1,21 +1,40 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import Reveal from '../components/ui/Reveal'
 import NotFound from './NotFound'
-import { PAGES } from '../lib/pages'
+import { PAGES, PAGE_REDIRECTS } from '../lib/pages'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 const NAV = [
   ['about', 'Our Story'],
   ['contact', 'Contact Us'],
-  ['shipping-returns', 'Shipping & Returns'],
+  ['shipping-policy', 'Shipping Policy'],
+  ['refund-policy', 'Refund & Cancellation'],
   ['privacy', 'Privacy Policy'],
   ['terms', 'Terms & Conditions'],
 ]
+
+function Body({ body }) {
+  const blocks = Array.isArray(body) ? body : [body]
+  return (
+    <div className="mt-3 max-w-prose space-y-3 text-[0.9375rem] leading-relaxed text-espresso/80">
+      {blocks.map((b, i) =>
+        Array.isArray(b) ? (
+          <ul key={i} className="list-disc space-y-1.5 pl-5 marker:text-champagne">
+            {b.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        ) : (
+          <p key={i}>{b}</p>
+        ),
+      )}
+    </div>
+  )
+}
 
 export default function InfoPage() {
   const { slug } = useParams()
   const page = PAGES[slug]
   useDocumentTitle(page?.title ?? 'Page not found')
+  if (PAGE_REDIRECTS[slug]) return <Navigate to={`/pages/${PAGE_REDIRECTS[slug]}`} replace />
   if (!page) return <NotFound />
 
   return (
@@ -42,12 +61,31 @@ export default function InfoPage() {
         <Reveal key={slug}>
           <p className="label text-espresso/70">{page.eyebrow}</p>
           <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl">{page.title}</h1>
+          {page.updated && <p className="mt-4 text-xs text-espresso/60">Last updated: {page.updated}</p>}
           <p className="mt-6 font-serif text-2xl leading-snug text-espresso/85">{page.intro}</p>
+
+          {page.details && (
+            <dl className="mt-10 grid gap-6 border border-champagne/50 p-6 sm:grid-cols-2 sm:p-8">
+              {page.details.map(([label, value, href]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="label text-espresso/70">{label}</dt>
+                  <dd className="mt-2 break-words text-[0.9375rem] text-espresso">
+                    {href ? (
+                      <a href={href} className="underline decoration-champagne underline-offset-4 hover:text-espresso/80">{value}</a>
+                    ) : (
+                      value
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
           <div className="mt-12 space-y-10 border-t border-champagne/50 pt-10">
             {page.sections.map(([h, body]) => (
               <section key={h}>
                 <h2 className="label">{h}</h2>
-                <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-espresso/80">{body}</p>
+                <Body body={body} />
               </section>
             ))}
           </div>

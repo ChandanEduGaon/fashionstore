@@ -11,9 +11,9 @@ const COLUMNS = [
     title: 'Customer Care',
     links: [
       { label: 'Contact Us', to: '/pages/contact' },
-      { label: 'Shipping & Returns', to: '/pages/shipping-returns' },
+      { label: 'Shipping Policy', to: '/pages/shipping-policy' },
+      { label: 'Refund/Cancellation Policy', to: '/pages/refund-policy' },
       { label: 'My Account', to: '/account' },
-      { label: 'Wishlist', to: '/wishlist' },
     ],
   },
   {
@@ -21,6 +21,7 @@ const COLUMNS = [
     links: [
       { label: 'Our Story', to: '/pages/about' },
       { label: 'Collections', to: '/collections' },
+      { label: 'Wishlist', to: '/wishlist' },
       { label: 'Privacy Policy', to: '/pages/privacy' },
       { label: 'Terms & Conditions', to: '/pages/terms' },
     ],

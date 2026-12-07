@@ -280,14 +280,16 @@ export default function Product() {
                 )}
                 <Accordion title="Shipping & returns">
                   <p>
-                    Complimentary shipping on all orders above {formatPrice(FREE_SHIPPING_THRESHOLD)}. Delivery timelines are confirmed at checkout.
+                    Free shipping on orders above {formatPrice(FREE_SHIPPING_THRESHOLD)}. Dispatched in 2–4 business days, delivered in 7–10 business days across India.{' '}
+                    <Link to="/pages/shipping-policy" className="underline decoration-champagne underline-offset-4">
+                      Shipping policy
+                    </Link>
                   </p>
                   <p className="mt-3">
-                    Unworn pieces in their original condition and packaging may be returned. Read the full{' '}
-                    <Link to="/pages/shipping-returns" className="underline decoration-champagne underline-offset-4">
-                      shipping & returns policy
+                    Unworn items with tags and original packaging can be returned within 7 days of delivery.{' '}
+                    <Link to="/pages/refund-policy" className="underline decoration-champagne underline-offset-4">
+                      Refund & cancellation policy
                     </Link>
-                    .
                   </p>
                 </Accordion>
               </div>
