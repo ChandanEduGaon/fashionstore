@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       // Store backend (login, checkout, orders) — same-origin in dev so the session cookie works.
       '/api': {
-        target: 'https://ivanascrapper.lootmarket.store',
+        target: 'https://api.ivanas.store',
         changeOrigin: true,
         secure: true,
         // Drop any Domain= on Set-Cookie so the browser stores the cookie for localhost.

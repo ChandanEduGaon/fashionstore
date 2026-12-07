@@ -9,7 +9,7 @@
  */
 
 export const API_BASE = (
-  import.meta.env.VITE_API_BASE || 'https://ivanascrapper.lootmarket.store/api/v1'
+  import.meta.env.VITE_API_BASE || 'https://api.ivanas.store/api/v1'
 ).replace(/\/+$/, '')
 
 export const MAX_LIMIT = 100

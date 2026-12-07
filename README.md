@@ -42,7 +42,7 @@ npm run build            # static build in dist/
 
 ## Hosting (Vercel)
 `vercel.json` does three things:
-- Forwards `/api/*` to `https://ivanascrapper.lootmarket.store/api/*`, so login cookies are first-party on `www.ivanas.store`.
+- Forwards `/api/*` to `https://api.ivanas.store/api/*`, so login cookies are first-party on `www.ivanas.store`.
 - Serves `index.html` for every other path, so `/shop`, `/account` and `/checkout/return` work on refresh.
 - Caches the hashed `/assets/*` files for a year and keeps `sw.js` uncached.
 

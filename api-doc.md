@@ -1,6 +1,6 @@
 API reference
 
-Base URL: https://ivanascrapper.lootmarket.store/api/v1
+Base URL: https://api.ivanas.store/api/v1
 
 - Read-only: only GET works.
 - No login is needed. The panel password doesn't apply to the API.
@@ -48,13 +48,13 @@ GET /api/v1/products?source=flipkart&latest=true&limit=20&offset=0
       "rating": 4.1,
       "total_reviews_on_site": 260,
       "reviews_saved": 50,
-      "thumbnail": "https://ivanascrapper.lootmarket.store/files/<id>/images/product/<hash>.webp",
+      "thumbnail": "https://api.ivanas.store/files/<id>/images/product/<hash>.webp",
       "source_website": "www.flipkart.com",
       "product_url": "https://www.flipkart.com/...",
       "scraped_at": "2026-12-06T10:26:43.743Z",
       "links": {
-        "self": "https://ivanascrapper.lootmarket.store/api/v1/products/<id>",
-        "reviews": "https://ivanascrapper.lootmarket.store/api/v1/products/<id>/reviews"
+        "self": "https://api.ivanas.store/api/v1/products/<id>",
+        "reviews": "https://api.ivanas.store/api/v1/products/<id>/reviews"
       }
     }
   ],
@@ -88,7 +88,7 @@ It returns every field from the list item except thumbnail, plus the fields belo
     "specifications": { "Fabric": "Georgette", "Pattern": "Embellished" },
     "variants": [],
     "images": [
-      { "url": "https://ivanascrapper.lootmarket.store/files/<id>/images/product/<hash>.webp",
+      { "url": "https://api.ivanas.store/files/<id>/images/product/<hash>.webp",
         "source_url": "https://rukminim1.flixcart.com/..." }
     ],
     "review_url": "https://www.flipkart.com/.../product-reviews/...",
@@ -121,7 +121,7 @@ GET /api/v1/products/<id>/reviews?limit=10&offset=0&has_images=true
       "index": 0,
       "text": "good",
       "images": [
-        { "url": "https://ivanascrapper.lootmarket.store/files/<id>/images/reviews/<hash>-1200-q75.webp",
+        { "url": "https://api.ivanas.store/files/<id>/images/reviews/<hash>-1200-q75.webp",
           "source_url": "https://rukminim1.flixcart.com/blobio/..." }
       ]
     }
@@ -151,14 +151,14 @@ Errors
 
 Store backend API (Ivana's Store)
 
-This describes the store backend running at https://ivanascrapper.lootmarket.store, which the storefront calls for login, checkout and orders.
+This describes the store backend running at https://api.ivanas.store, which the storefront calls for login, checkout and orders.
 Everything marked VERIFIED was observed by calling the live backend on 2026-12-06.
 Items marked NOT YET VERIFIED need a signed-in session to observe, and still need confirming.
 
-Base URL: https://ivanascrapper.lootmarket.store/api
+Base URL: https://api.ivanas.store/api
 Storefront: https://www.ivanas.store (Vercel; https://ivanas.store redirects to www).
 - The storefront always calls /api/... on its own domain, and the request is forwarded to the base URL:
-  - Production: vercel.json rewrites https://www.ivanas.store/api/* to https://ivanascrapper.lootmarket.store/api/*
+  - Production: vercel.json rewrites https://www.ivanas.store/api/* to https://api.ivanas.store/api/*
   - Development: vite.config.js proxies http://localhost:5173/api/* the same way
 - The session cookie is shop_session (HttpOnly; Secure; SameSite=None; Path=/api). Through the rewrite it is a first-party cookie on www.ivanas.store.
 
@@ -292,7 +292,7 @@ Request rules
       "product_id": "20261206-122617-ea53",
       "name": "FABZARI Women Floral Embroidered Regular Thread Work Pure Cotton Kurta with Palazzos & With Dupatta",
       "brand": "FABZARI",
-      "image_url": "https://ivanascrapper.lootmarket.store/files/20261206-122617-ea53/images/product/7d0d...-1200-q75.webp",
+      "image_url": "https://api.ivanas.store/files/20261206-122617-ea53/images/product/7d0d...-1200-q75.webp",
       "size": "M",
       "unit_price": 1789,
       "quantity": 3,
@@ -435,7 +435,7 @@ VERIFIED
 - GET gets 405 {"error":"POST only"}.
 
 Cashfree signs webhooks with x-webhook-signature = Base64(HMAC-SHA256(x-webhook-timestamp + rawBody, Cashfree secret key)).
-Configure it in Cashfree Dashboard → Developers → Webhooks: https://ivanascrapper.lootmarket.store/api/webhooks/cashfree
+Configure it in Cashfree Dashboard → Developers → Webhooks: https://api.ivanas.store/api/webhooks/cashfree
 
 --------------------------------------------------------------------------------
 E. Frontend configuration
@@ -443,9 +443,9 @@ E. Frontend configuration
 ┌──────────────────────┬──────────────────────────────────────────────────────────────────────────┐
 │ Variable / setting   │ Meaning                                                                  │
 ├──────────────────────┼──────────────────────────────────────────────────────────────────────────┤
-│ vite.config.js proxy │ /api → https://ivanascrapper.lootmarket.store (dev only)                 │
+│ vite.config.js proxy │ /api → https://api.ivanas.store (dev only)                 │
 │ VITE_BACKEND_URL     │ Production backend origin; empty = same origin as the site              │
-│ VITE_API_BASE        │ Product catalogue API (default https://ivanascrapper.lootmarket.store/api/v1) │
+│ VITE_API_BASE        │ Product catalogue API (default https://api.ivanas.store/api/v1) │
 └──────────────────────┴──────────────────────────────────────────────────────────────────────────┘
 
 --------------------------------------------------------------------------------

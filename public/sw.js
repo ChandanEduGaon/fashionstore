@@ -6,9 +6,9 @@
  * serve them cache-first and keep the most recent MAX_ENTRIES.
  * Only product images are touched; everything else goes to the network as usual.
  */
-const CACHE = 'ivs-product-images-v1'
+const CACHE = 'ivs-product-images-v2'
 const MAX_ENTRIES = 250
-const IMAGE_HOST = 'ivanascrapper.lootmarket.store'
+const IMAGE_HOSTS = ['api.ivanas.store', 'ivanascrapper.lootmarket.store']
 
 self.addEventListener('install', () => self.skipWaiting())
 
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
 function isProductImage(request) {
   if (request.method !== 'GET') return false
   const url = new URL(request.url)
-  return url.hostname === IMAGE_HOST && url.pathname.startsWith('/files/') && /\.(webp|jpe?g|png|avif)$/i.test(url.pathname)
+  return IMAGE_HOSTS.includes(url.hostname) && url.pathname.startsWith('/files/') && /\.(webp|jpe?g|png|avif)$/i.test(url.pathname)
 }
 
 async function trim(cache) {
