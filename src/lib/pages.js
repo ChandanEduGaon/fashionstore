@@ -18,7 +18,6 @@ const MAIL = BUSINESS.email
 
 export const PAGES = {
   about: {
-    eyebrow: 'The House',
     title: 'Our Story',
     intro: 'Ivana’s Store was founded on a simple idea: useful knowledge should be easy to find, easy to afford and ready the moment you need it.',
     sections: [
@@ -29,7 +28,6 @@ export const PAGES = {
   },
 
   contact: {
-    eyebrow: 'Customer Care',
     title: 'Contact Us',
     intro: 'Questions about an order, a download or a refund? Write to us and we’ll help.',
     details: [
@@ -49,7 +47,6 @@ export const PAGES = {
   },
 
   privacy: {
-    eyebrow: 'Legal',
     title: 'Privacy Policy',
     updated: UPDATED,
     intro: `This policy explains what personal information ${BUSINESS.name} collects when you use ${BUSINESS.website}, how we use it and the choices you have.`,
@@ -93,7 +90,6 @@ export const PAGES = {
   },
 
   terms: {
-    eyebrow: 'Legal',
     title: 'Terms & Conditions',
     updated: UPDATED,
     intro: `These terms apply to your use of ${BUSINESS.website} and to every purchase you make from us. By using the site or placing an order, you agree to them.`,
@@ -131,7 +127,6 @@ export const PAGES = {
   },
 
   'refund-policy': {
-    eyebrow: 'Customer Care',
     title: 'Refund & Cancellation Policy',
     updated: UPDATED,
     intro: 'Our products are digital files that are delivered instantly and can’t be returned. Here’s when we give refunds, and how to ask for one.',
@@ -173,7 +168,6 @@ export const PAGES = {
   },
 
   'shipping-policy': {
-    eyebrow: 'Customer Care',
     title: 'Shipping & Delivery Policy',
     updated: UPDATED,
     intro: 'Everything we sell is a digital product. Nothing is shipped: your files are delivered online, straight after payment.',

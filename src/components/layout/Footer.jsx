@@ -44,9 +44,9 @@ export default function Footer() {
     <footer className="bg-espresso text-ivory">
       <div className="container-luxe grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-5">
-          <Logo light align="start" />
+          <Logo light className="h-12 sm:h-14" />
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-ivory/75">
-            Ebooks, PDF guides, templates and printables. Pay securely and download instantly.
+            Ebooks, PDF guides, templates and printables, including ebooks on how to make money online. Pay securely and download instantly.
           </p>
           <ul className="mt-8 flex gap-6">
             {SOCIAL.map((s) => (

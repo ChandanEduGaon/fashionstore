@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
 
 export default function NotFound() {
-  useDocumentTitle('Page not found')
+  useSeo({ title: 'Page not found', noindex: true })
   return (
     <div className="container-luxe flex flex-col items-center pt-20 pb-32 text-center">
       <p className="font-serif text-[7rem] leading-none text-espresso/15 sm:text-[10rem]" aria-hidden>

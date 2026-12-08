@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ExternalLink, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, TicketPercent, Users, X } from 'lucide-react'
 import { useAdminAuth } from './AdminAuth'
 import { cx } from './ui'
+import { LogoImage } from '../components/ui/Logo'
 
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -15,8 +16,8 @@ const NAV = [
 
 function Brand() {
   return (
-    <Link to="/admin" className="flex items-baseline gap-3 px-2">
-      <span className="font-serif text-[1.5rem] font-medium tracking-[0.18em] text-ivory">IVANA&rsquo;S</span>
+    <Link to="/admin" className="flex items-center gap-3 px-2">
+      <LogoImage variant="icon" light className="h-8 self-center" alt="Ivana’s Store" />
       <span className="label rounded-full border border-champagne/50 px-2 py-0.5 text-[0.5625rem] text-champagne">Admin</span>
     </Link>
   )

@@ -9,7 +9,8 @@ import { useStore } from '../context/StoreContext'
 import { applyCoupon, couponErrorOf, quoteBag, placeOrder } from '../lib/shop'
 import { openCheckout } from '../lib/cashfree'
 import { formatPrice } from '../lib/format'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
+import KeepWords from '../components/ui/KeepWords'
 
 const COUPON_KEY = 'ivanas.coupon.v1' // applied code, kept for this browser session
 const rupees = (paise) => formatPrice(paise / 100)
@@ -34,7 +35,7 @@ const inputCls = (err) =>
   `mt-1.5 min-h-12 w-full border bg-transparent px-4 text-[0.9375rem] focus:outline-none ${err ? 'border-espresso' : 'border-espresso/25 focus:border-espresso'}`
 
 export default function Checkout() {
-  useDocumentTitle('Checkout')
+  useSeo({ title: 'Checkout', noindex: true })
   const { user, ready } = useAuth()
   const { cart, removeFromCart } = useStore()
   const location = useLocation()
@@ -161,8 +162,7 @@ export default function Checkout() {
   return (
     <div className="container-luxe pt-10 pb-24 lg:pt-14">
       <header className="mb-10 lg:mb-14">
-        <p className="label text-espresso/70">Secure checkout</p>
-        <h1 className="mt-3 font-serif text-5xl leading-none sm:text-6xl">Checkout</h1>
+        <h1 className="font-serif text-5xl leading-none sm:text-6xl">Checkout</h1>
       </header>
 
       <form onSubmit={pay} noValidate className="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -259,7 +259,7 @@ export default function Checkout() {
                         <ProductImage sources={l.image ? [l.image] : []} alt="" className="aspect-[3/4]" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm leading-snug">{l.name}</p>
+                        <p className="line-clamp-2 text-sm leading-snug"><KeepWords text={l.name} /></p>
                       </div>
                       <p className="text-sm tabular-nums">{rupees(l.linePaise)}</p>
                     </li>

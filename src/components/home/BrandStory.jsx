@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
-import EditorialImage from '../ui/EditorialImage'
+import Sketch from '../ui/Sketch'
 import Reveal from '../ui/Reveal'
-import { MEDIA } from '../../lib/media'
 
 const PILLARS = [
   { title: 'Useful first', text: 'Every product is written to help you do something, not just to fill pages.' },
@@ -15,12 +14,7 @@ export default function BrandStory() {
       <div className="container-luxe grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
         <div className="order-2 lg:order-1 lg:col-span-6 lg:self-center">
           <Reveal>
-            <p className="label flex items-center gap-3 text-champagne">
-              <span className="h-px w-8 bg-champagne" aria-hidden /> Our Story
-            </p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <h2 id="story-title" className="mt-6 font-serif text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
+            <h2 id="story-title" className="font-serif text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
               Knowledge you can <em className="italic text-champagne">actually</em> use.
             </h2>
           </Reveal>
@@ -45,8 +39,7 @@ export default function BrandStory() {
         </div>
         <Reveal className="order-1 lg:order-2 lg:col-span-5 lg:col-start-8">
           <div className="relative">
-            <EditorialImage id={MEDIA.story} alt="Someone writing notes in a notebook" sizes="(min-width: 1024px) 40vw, 100vw" className="aspect-[4/5]" />
-            <span className="absolute -bottom-4 -left-4 hidden h-24 w-24 border-b border-l border-champagne sm:block" aria-hidden />
+            <Sketch scene="desk" tone="dark" title="Hand-drawn desk lamp over a notebook, pen and tea" className="mx-auto block h-auto w-full max-w-[480px]" />
           </div>
         </Reveal>
       </div>

@@ -1,29 +1,28 @@
 import { useEffect, useState } from 'react'
 import { fetchCategories } from './api'
-import { MEDIA } from './media'
 
 /**
  * Categories come from GET /api/v1/categories → [{ name, product_count }].
  * The category name is also its URL value: /shop?category=<name>, passed to the API as ?category=<name>.
- * Each is shaped { slug, title, blurb, image, count } for the pages that list them.
+ * Each is shaped { slug, title, blurb, art, count } for the pages that list them.
  */
 
-// Editorial photo per category, picked by words in its name.
-const IMAGES = [
-  [/e-?books?|books?|novel|read/i, MEDIA.ebooks],
-  [/guide|pdf|workbook|handbook|course|notes|study/i, MEDIA.guides],
-  [/template|kit|canva|notion|sheet|resume/i, MEDIA.templates],
-  [/planner|printable|journal|tracker|worksheet|checklist/i, MEDIA.printables],
-  [/bundle|pack|collection/i, MEDIA.bundles],
+// Hand-drawn scene per category (src/components/ui/Sketch.jsx), picked by words in its name.
+const ART = [
+  [/e-?books?|books?|novel|read/i, 'ebooks'],
+  [/guide|pdf|workbook|handbook|course|notes|study/i, 'guides'],
+  [/template|kit|canva|notion|sheet|resume/i, 'templates'],
+  [/planner|printable|journal|tracker|worksheet|checklist|kids/i, 'printables'],
+  [/bundle|pack|collection/i, 'bundles'],
 ]
-const FALLBACK = [MEDIA.ebooks, MEDIA.guides, MEDIA.templates, MEDIA.printables, MEDIA.bundles]
+const FALLBACK = ['ebooks', 'guides', 'templates', 'printables', 'bundles']
 
 export const categoryPath = (name) => `/shop?category=${encodeURIComponent(name)}`
 
 export function toCategory(name, count = null, index = 0) {
-  const image = IMAGES.find(([re]) => re.test(name))?.[1] ?? FALLBACK[index % FALLBACK.length]
+  const art = ART.find(([re]) => re.test(name))?.[1] ?? FALLBACK[index % FALLBACK.length]
   const blurb = count == null ? null : `${count} ${count === 1 ? 'product' : 'products'}`
-  return { slug: name, title: name, blurb, image, count }
+  return { slug: name, title: name, blurb, art, count }
 }
 
 let cache = null // { promise, list }

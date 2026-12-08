@@ -1,0 +1,34 @@
+# Ivana's Store: ebooks and digital products, including ebooks on how to make money online.
+# Search engines and AI assistants are welcome to read and cite the public pages.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /login
+Disallow: /wishlist
+Disallow: /api/
+
+# AI search and assistant crawlers (ChatGPT, Gemini, Claude, Perplexity, Copilot and others)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Google-Extended
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: CCBot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /login
+Disallow: /wishlist
+Disallow: /api/
+
+Sitemap: https://www.ivanas.store/sitemap.xml

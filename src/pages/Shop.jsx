@@ -7,7 +7,9 @@ import { EmptyState, ErrorState, ProductGridSkeleton } from '../components/ui/St
 import { fetchProducts, MAX_LIMIT } from '../lib/api'
 import { categoryPath, toCategory, useCategories } from '../lib/categories'
 import { SORTS, VIEWS, dedupe, displayable } from '../lib/merchandising'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
+import { SHOP_SEO } from '../lib/seoContent'
+import { collectionLd } from '../lib/seo'
 
 const PAGE_SIZE = 24
 
@@ -83,8 +85,15 @@ export default function Shop() {
   }, [state.items, view, sort])
 
   const title = category?.title || (q ? `“${q}”` : view ? VIEWS[view].title : 'All Products')
-  const eyebrow = category ? 'Category' : q ? 'Search results' : view ? VIEWS[view].eyebrow : 'The full library'
-  useDocumentTitle(category?.title || (q ? `Search: ${q}` : view ? VIEWS[view].title : 'All Products'))
+  useSeo({
+    title: category ? `${category.title}: Digital Downloads` : q ? `Search: ${q}` : view ? `${VIEWS[view].title}: Ebooks & Digital Products` : SHOP_SEO.title,
+    description: category
+      ? `Shop ${category.title} at Ivana’s Store. Secure payment and instant download.`
+      : SHOP_SEO.description,
+    path: category ? categoryPath(category.slug) : view ? `/shop?view=${view}` : '/shop',
+    noindex: Boolean(q) || params.has('sort'),
+    jsonLd: !category && !q && !view ? collectionLd('Shop ebooks and digital products', '/shop', SHOP_SEO.description) : null,
+  })
 
   const canLoadMore = !category && !state.loading && state.offset < state.total
 
@@ -106,19 +115,17 @@ export default function Shop() {
   return (
     <div>
       <header className="container-luxe pt-12 pb-8 text-center lg:pt-16">
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="label text-espresso/70">
-          {eyebrow}
-        </motion.p>
         <motion.h1
           key={title}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-4 font-serif text-5xl leading-none sm:text-6xl lg:text-7xl"
+          className="font-serif text-5xl leading-none sm:text-6xl lg:text-7xl"
         >
           {title}
         </motion.h1>
         {category?.blurb && <p className="mt-4 text-sm text-espresso/70">{category.blurb}</p>}
+        {!category && !q && !view && <p className="mx-auto mt-5 max-w-xl text-[0.9375rem] leading-relaxed text-espresso/75">{SHOP_SEO.intro}</p>}
       </header>
 
       <nav aria-label="Categories" className="border-y border-champagne/40">

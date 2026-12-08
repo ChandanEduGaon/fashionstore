@@ -26,10 +26,10 @@ export const byPrice = (list, dir = 1) =>
   [...list].sort((a, b) => ((a.price ?? Infinity) - (b.price ?? Infinity)) * dir)
 
 export const VIEWS = {
-  new: { title: 'New Arrivals', eyebrow: 'Just in', apply: byNewest },
-  featured: { title: 'Featured', eyebrow: 'Our picks', apply: byFeatured },
-  best: { title: 'Featured', eyebrow: 'Our picks', apply: byFeatured }, // old links
-  sale: { title: 'Sale', eyebrow: 'Limited time', apply: onSale },
+  new: { title: 'New Arrivals', apply: byNewest },
+  featured: { title: 'Featured', apply: byFeatured },
+  best: { title: 'Featured', apply: byFeatured }, // old links
+  sale: { title: 'Sale', apply: onSale },
 }
 
 export const SORTS = {

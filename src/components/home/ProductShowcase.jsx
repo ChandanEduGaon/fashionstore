@@ -9,7 +9,7 @@ import { ErrorState, ProductGridSkeleton } from '../ui/States'
  * A merchandising section fed by the shared catalogue.
  * layout="grid" for New Arrivals, layout="rail" for Featured.
  */
-export default function ProductShowcase({ id, eyebrow, title, description, action, catalog, select, limit = 8, layout = 'grid' }) {
+export default function ProductShowcase({ id, title, description, action, catalog, select, limit = 8, layout = 'grid' }) {
   const railRef = useRef(null)
   const { data, error, loading, reload } = catalog
   const products = data ? select(data.items).slice(0, limit) : []
@@ -24,7 +24,7 @@ export default function ProductShowcase({ id, eyebrow, title, description, actio
   return (
     <section id={id} className="py-20 lg:py-28" aria-label={typeof title === 'string' ? title : undefined}>
       <div className="container-luxe">
-        <SectionHeading eyebrow={eyebrow} title={title} description={description} action={products.length ? action : undefined} />
+        <SectionHeading title={title} description={description} action={products.length ? action : undefined} />
         {loading && <ProductGridSkeleton count={4} />}
         {error && <ErrorState title="We can’t show the collection right now" message={error.message} onRetry={reload} />}
         {!loading && !error && layout === 'grid' && <ProductGrid products={products} priorityCount={4} />}

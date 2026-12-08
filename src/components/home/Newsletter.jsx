@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import Reveal from '../ui/Reveal'
+import { LogoImage } from '../ui/Logo'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -20,9 +21,8 @@ export default function Newsletter() {
   return (
     <section id="newsletter" className="scroll-mt-24 py-20 lg:py-28" aria-labelledby="newsletter-title">
       <Reveal className="container-luxe flex flex-col items-center text-center">
-        <span className="mb-8 h-12 w-px bg-champagne" aria-hidden />
-        <p className="label text-espresso/70">Newsletter</p>
-        <h2 id="newsletter-title" className="mt-5 max-w-2xl font-serif text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-6xl">
+        <LogoImage variant="icon" alt="" className="mb-8 h-10" />
+        <h2 id="newsletter-title" className="max-w-2xl font-serif text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-6xl">
           Be the first to <em className="italic">know.</em>
         </h2>
         <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">

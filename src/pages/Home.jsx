@@ -6,12 +6,14 @@ import FeaturedCollection from '../components/home/FeaturedCollection'
 import BrandStory from '../components/home/BrandStory'
 import Newsletter from '../components/home/Newsletter'
 import { useCatalog } from '../hooks/useCatalog'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
 import { byFeatured, byNewest } from '../lib/merchandising'
+import { homeLd } from '../lib/seo'
+import HomeFaq from '../components/home/HomeFaq'
 
 export default function Home() {
   const catalog = useCatalog()
-  useDocumentTitle(null)
+  useSeo({ path: '/', jsonLd: homeLd() })
   const isEmpty = !catalog.loading && !catalog.error && catalog.data?.items.length === 0
 
   return (
@@ -23,7 +25,6 @@ export default function Home() {
       ) : (
         <ProductShowcase
           id="new-arrivals"
-          eyebrow="Just in"
           title="New Releases"
           description="The newest ebooks, guides and templates in the store."
           catalog={catalog}
@@ -36,7 +37,6 @@ export default function Home() {
       {!isEmpty && (
         <ProductShowcase
           id="featured"
-          eyebrow="Our picks"
           title="Featured"
           description="Hand-picked titles we think you’ll love."
           catalog={catalog}
@@ -47,6 +47,7 @@ export default function Home() {
         />
       )}
       <BrandStory />
+      <HomeFaq />
       <Newsletter />
     </>
   )

@@ -9,11 +9,13 @@ import Price from '../components/ui/Price'
 import { EmptyState, ErrorState } from '../components/ui/States'
 import { useAsync } from '../hooks/useAsync'
 import { useCatalog } from '../hooks/useCatalog'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
 import { useStore } from '../context/StoreContext'
 import { deliverySummary, fetchProduct } from '../lib/api'
 import { byNewest } from '../lib/merchandising'
 import { categoryPath } from '../lib/categories'
+import { productLd } from '../lib/seo'
+import KeepWords from '../components/ui/KeepWords'
 
 function ProductSkeleton() {
   return (
@@ -35,7 +37,19 @@ export default function Product() {
   const catalog = useCatalog()
   const { addToCart, toggleWishlist, isWishlisted, isInCart, setCartOpen } = useStore()
 
-  useDocumentTitle(product?.name || (error ? 'Product unavailable' : null))
+  const path = `/product/${product?.slug || id}`
+  useSeo(
+    product
+      ? {
+          title: product.name,
+          description: product.shortDescription || product.description || `${product.name}: digital download from Ivana’s Store. Secure payment and instant download.`,
+          path,
+          image: product.images[0]?.[0],
+          type: 'product',
+          jsonLd: productLd(product, path),
+        }
+      : { title: error ? 'Product unavailable' : null, noindex: Boolean(error) },
+  )
 
   if (loading && !product) return <ProductSkeleton />
 
@@ -91,7 +105,7 @@ export default function Product() {
               <Link to={p.category ? categoryPath(p.category) : '/shop'} className="hover:text-espresso">{p.category || 'All Products'}</Link>
             </li>
             <li aria-hidden>/</li>
-            <li className="line-clamp-1 text-espresso" aria-current="page">{p.name || 'Product'}</li>
+            <li className="line-clamp-1 text-espresso" aria-current="page"><KeepWords text={p.name || 'Product'} /></li>
           </ol>
         </nav>
 
@@ -108,7 +122,7 @@ export default function Product() {
           >
             <div>
               {p.brand && <p className="label text-espresso/70">{p.brand}</p>}
-              <h1 className="mt-3 font-serif text-[2.125rem] leading-[1.08] sm:text-[2.75rem]">{p.name || 'Untitled'}</h1>
+              <h1 className="mt-3 font-serif text-[2.125rem] leading-[1.08] sm:text-[2.75rem]"><KeepWords text={p.name || 'Untitled'} /></h1>
 
               {p.rating != null && (
                 <p className="mt-4 flex items-center gap-2 text-xs text-espresso/75">
@@ -232,7 +246,6 @@ export default function Product() {
       <ProductReviews productId={p.id} />
 
       <ProductShowcase
-        eyebrow="Keep reading"
         title="You may also like"
         catalog={catalog}
         select={(items) => byNewest(items.filter((i) => i.id !== p.id))}

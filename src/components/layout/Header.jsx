@@ -74,19 +74,33 @@ export default function Header() {
           scrolled ? 'border-b border-champagne/40' : 'border-b border-transparent'
         }`}
       >
-        <div className="container-luxe grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-[4.5rem]">
-          <div className="-ml-3 flex items-center">
-            <IconButton label="Open menu" onClick={() => setMenuOpen(true)} className="lg:hidden">
-              <Menu {...iconProps} />
-            </IconButton>
+        <div className="container-luxe flex h-16 items-center justify-between gap-6 lg:h-20">
+          {/* Branding */}
+          <Logo className="h-9 sm:h-11" />
+
+          {/* Navigation and actions */}
+          <div className="-mr-3 flex items-center">
+            <nav aria-label="Primary" className="mr-4 hidden lg:block xl:mr-6">
+              <ul className="flex items-center gap-6 xl:gap-9">
+                {NAV_LINKS.map((link) => {
+                  const active = isActive(link.to)
+                  return (
+                    <li key={link.label} className="relative">
+                      <Link to={link.to} className="label link-underline py-1 whitespace-nowrap text-espresso" aria-current={active ? 'page' : undefined}>
+                        {link.label}
+                      </Link>
+                      {active && (
+                        <motion.span layoutId="nav-active" className="absolute -bottom-1 left-0 h-px w-full bg-champagne" transition={{ duration: 0.4 }} />
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </nav>
+            <span className="mr-2 hidden h-5 w-px bg-champagne/60 lg:block" aria-hidden />
             <IconButton label="Search" onClick={() => setSearchOpen(true)}>
               <Search {...iconProps} />
             </IconButton>
-          </div>
-
-          <Logo />
-
-          <div className="-mr-3 flex items-center justify-end">
             <IconButton label="Account" to="/account" className="hidden sm:flex">
               <User {...iconProps} />
             </IconButton>
@@ -96,32 +110,17 @@ export default function Header() {
             <IconButton label={`Shopping bag (${cartCount} items)`} onClick={() => setCartOpen(true)} badge={cartCount}>
               <ShoppingBag {...iconProps} />
             </IconButton>
+            <IconButton label="Open menu" onClick={() => setMenuOpen(true)} className="lg:hidden">
+              <Menu {...iconProps} />
+            </IconButton>
           </div>
         </div>
-
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center justify-center gap-10 pb-4">
-            {NAV_LINKS.map((link) => {
-              const active = isActive(link.to)
-              return (
-                <li key={link.label} className="relative">
-                  <Link to={link.to} className="label link-underline py-1 text-espresso" aria-current={active ? 'page' : undefined}>
-                    {link.label}
-                  </Link>
-                  {active && (
-                    <motion.span layoutId="nav-active" className="absolute -bottom-1 left-0 h-px w-full bg-champagne" transition={{ duration: 0.4 }} />
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </nav>
       </motion.header>
 
       {/* Mobile navigation drawer */}
-      <Drawer open={menuOpen} onClose={closeMenu} side="left" label="Menu">
+      <Drawer open={menuOpen} onClose={closeMenu} side="right" label="Menu">
         <div className="flex h-16 items-center justify-between border-b border-champagne/40 px-5">
-          <Logo onClick={closeMenu} />
+          <Logo onClick={closeMenu} className="h-8" />
           <button type="button" onClick={closeMenu} aria-label="Close menu" className="-mr-2 p-2">
             <X size={20} strokeWidth={1.25} />
           </button>

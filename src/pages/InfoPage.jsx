@@ -2,7 +2,8 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import Reveal from '../components/ui/Reveal'
 import NotFound from './NotFound'
 import { PAGES, PAGE_REDIRECTS } from '../lib/pages'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
+import Wrappable from '../components/ui/Wrappable'
 
 const NAV = [
   ['about', 'Our Story'],
@@ -33,14 +34,14 @@ function Body({ body }) {
 export default function InfoPage() {
   const { slug } = useParams()
   const page = PAGES[slug]
-  useDocumentTitle(page?.title ?? 'Page not found')
+  useSeo(page ? { title: page.title, description: page.intro, path: `/pages/${slug}` } : { title: 'Page not found', noindex: true })
   if (PAGE_REDIRECTS[slug]) return <Navigate to={`/pages/${PAGE_REDIRECTS[slug]}`} replace />
   if (!page) return <NotFound />
 
   return (
     <div className="container-luxe grid gap-12 pt-12 pb-28 lg:grid-cols-12 lg:pt-16">
       <aside className="min-w-0 lg:col-span-3">
-        <nav aria-label="Information" className="no-scrollbar -mx-5 overflow-x-auto px-5 lg:sticky lg:top-32 lg:mx-0 lg:px-0">
+        <nav aria-label="Information" className="no-scrollbar -mx-5 overflow-x-auto px-5 lg:sticky lg:top-28 lg:mx-0 lg:px-0">
           <ul className="flex gap-6 border-b border-champagne/40 lg:flex-col lg:gap-3 lg:border-0">
             {NAV.map(([s, label]) => (
               <li key={s} className="shrink-0">
@@ -59,8 +60,7 @@ export default function InfoPage() {
       </aside>
       <article className="min-w-0 lg:col-span-7 lg:col-start-5">
         <Reveal key={slug}>
-          <p className="label text-espresso/70">{page.eyebrow}</p>
-          <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl">{page.title}</h1>
+          <h1 className="font-serif text-5xl leading-none sm:text-6xl">{page.title}</h1>
           {page.updated && <p className="mt-4 text-xs text-espresso/60">Last updated: {page.updated}</p>}
           <p className="mt-6 font-serif text-2xl leading-snug text-espresso/85">{page.intro}</p>
 
@@ -69,11 +69,11 @@ export default function InfoPage() {
               {page.details.map(([label, value, href]) => (
                 <div key={label} className="min-w-0">
                   <dt className="label text-espresso/70">{label}</dt>
-                  <dd className="mt-2 break-words text-[0.9375rem] text-espresso">
+                  <dd className="mt-2 text-[0.9375rem] text-espresso">
                     {href ? (
-                      <a href={href} className="underline decoration-champagne underline-offset-4 hover:text-espresso/80">{value}</a>
+                      <a href={href} className="underline decoration-champagne underline-offset-4 hover:text-espresso/80"><Wrappable text={value} /></a>
                     ) : (
-                      value
+                      <Wrappable text={value} />
                     )}
                   </dd>
                 </div>

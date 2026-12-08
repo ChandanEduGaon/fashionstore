@@ -13,6 +13,31 @@ export class HttpError extends Error {
   }
 }
 
+/*
+ * Session hint. The session cookie is HttpOnly, so the page can't see whether one exists.
+ * This flag remembers the last known state so a signed-out visitor never sends GET /auth/me
+ * (which would only answer 401 and log a red error in the console).
+ *   '1' = signed in, '0' = signed out, missing = unknown (check once).
+ */
+const HINT_KEY = 'ivs_session'
+export const UNAUTHORIZED_EVENT = 'ivs:unauthorized'
+
+export function sessionHint() {
+  try {
+    return localStorage.getItem(HINT_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function setSessionHint(signedIn) {
+  try {
+    localStorage.setItem(HINT_KEY, signedIn ? '1' : '0')
+  } catch {
+    /* storage blocked: we just check with the backend each visit */
+  }
+}
+
 export async function api(path, { method = 'GET', body, signal } = {}) {
   let res
   try {
@@ -28,6 +53,11 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     throw new HttpError('We couldn’t reach the store. Please check your connection.', 0)
   }
   const data = await res.json().catch(() => null)
+  if (res.status === 401) {
+    // Session missing or expired: remember it, and let AuthContext sign the user out of the UI.
+    setSessionHint(false)
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+  }
   if (!res.ok) throw new HttpError(data?.error || 'Something went wrong. Please try again.', res.status, data)
   return data
 }

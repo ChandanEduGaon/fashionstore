@@ -6,6 +6,7 @@ import ProductImage from '../ui/ProductImage'
 import { useStore } from '../../context/StoreContext'
 import { formatPrice } from '../../lib/format'
 import { lineStock, useLiveProducts } from '../../hooks/useLiveProducts'
+import KeepWords from '../ui/KeepWords'
 
 export default function CartDrawer() {
   const { cart, cartOpen, setCartOpen, subtotal, cartCount, removeFromCart } = useStore()
@@ -58,7 +59,7 @@ export default function CartDrawer() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         {line.product.brand && <p className="label text-[0.625rem] text-espresso/70">{line.product.brand}</p>}
-                        <p className="mt-1 line-clamp-2 text-sm leading-snug">{line.product.name}</p>
+                        <p className="mt-1 line-clamp-2 text-sm leading-snug"><KeepWords text={line.product.name} /></p>
                         {line.product.formats?.length > 0 && <p className="mt-1 text-xs text-espresso/70">{line.product.formats.join(', ')}</p>}
                         {stockOf(line).note && (
                           <p className={`mt-1.5 flex items-center gap-1.5 text-xs ${stockOf(line).soldOut ? 'font-medium text-espresso' : 'text-espresso/80'}`}>

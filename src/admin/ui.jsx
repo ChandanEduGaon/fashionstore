@@ -13,7 +13,7 @@ export function PageHeader({ eyebrow, title, description, actions, back }) {
       <div className="min-w-0">
         {back}
         {eyebrow && <p className="label text-[0.625rem] text-espresso/55">{eyebrow}</p>}
-        <h1 className="mt-1.5 font-serif text-[2.5rem] leading-[1.05] [overflow-wrap:anywhere]">{title}</h1>
+        <h1 className="mt-1.5 font-serif text-[2.5rem] leading-[1.05]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-sm text-espresso/65">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Eye, EyeOff, LoaderCircle, Lock } from 'lucide-react'
 import { useAdminAuth } from '../AdminAuth'
 import { ErrorNote, Field, Input } from '../ui'
+import { LogoImage } from '../../components/ui/Logo'
 
 export default function Login() {
   const { login, expired } = useAdminAuth()
@@ -30,7 +31,7 @@ export default function Login() {
       <div className="relative hidden overflow-hidden bg-espresso p-12 text-ivory lg:flex lg:flex-col lg:justify-between">
         <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full border border-champagne/20" aria-hidden />
         <div className="absolute -right-10 -bottom-40 h-[28rem] w-[28rem] rounded-full border border-champagne/10" aria-hidden />
-        <p className="font-serif text-[1.75rem] tracking-[0.2em]">IVANA&rsquo;S</p>
+        <LogoImage light className="relative h-14 self-start" />
         <div className="relative">
           <p className="label text-champagne">Store admin</p>
           <h1 className="mt-5 font-serif text-6xl leading-[1.02]">
@@ -45,6 +46,7 @@ export default function Login() {
 
       <div className="flex items-center justify-center px-6 py-16">
         <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} onSubmit={submit} noValidate className="w-full max-w-sm">
+          <LogoImage variant="icon" alt="Ivana’s Store" className="mb-10 h-10 lg:hidden" />
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-espresso text-champagne">
             <Lock size={17} strokeWidth={1.6} aria-hidden />
           </span>

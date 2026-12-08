@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
-import EditorialImage from '../ui/EditorialImage'
+import Sketch from '../ui/Sketch'
 import SectionHeading from '../ui/SectionHeading'
 import Reveal from '../ui/Reveal'
 import { categoryPath, useCategories } from '../../lib/categories'
@@ -9,14 +9,8 @@ function CategoryTile({ category, index, featured = false, className = '' }) {
   return (
     <Reveal delay={index * 0.08} className={className}>
       <Link to={categoryPath(category.slug)} className={`group ${featured ? "flex h-full flex-col" : "block"}`}>
-        <div className={featured ? "relative min-h-[28rem] flex-1 overflow-hidden" : "aspect-[4/5] overflow-hidden"}>
-          <EditorialImage
-            id={category.image}
-            alt={category.title}
-            sizes={featured ? '(min-width: 1024px) 40vw, 75vw' : '(min-width: 1024px) 25vw, 75vw'}
-            className={featured ? "absolute inset-0" : "h-full w-full"}
-            imgClassName="transition-transform duration-[1.6s] ease-luxe group-hover:scale-105"
-          />
+        <div className={`flex items-center justify-center ${featured ? 'min-h-[28rem] flex-1' : 'aspect-[4/5]'}`}>
+          <Sketch scene={category.art} className="h-full max-h-[26rem] w-full transition-transform duration-[1.6s] ease-luxe group-hover:scale-105" />
         </div>
         <div className="mt-4 flex items-start justify-between gap-4">
           <div>
@@ -41,7 +35,7 @@ export default function CategoryShowcase() {
   return (
     <section className="py-20 lg:py-28" aria-labelledby="categories-title" id="categories">
       <div className="container-luxe">
-        <SectionHeading eyebrow="Shop by category" title={<span id="categories-title">What are you looking for?</span>} action={{ label: 'View all', to: '/collections' }} />
+        <SectionHeading title={<span id="categories-title">What are you looking for?</span>} action={{ label: 'View all', to: '/collections' }} />
       </div>
 
       {/* Mobile & tablet: swipeable rail */}

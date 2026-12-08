@@ -9,18 +9,19 @@ import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { fetchOrder, isDemoOrderId } from '../lib/shop'
 import { formatPrice } from '../lib/format'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
+import KeepWords from '../components/ui/KeepWords'
 
 const rupees = (paise) => formatPrice(paise / 100)
 const POLL_MS = 2500
 const MAX_POLLS = 10
 
 const COPY = {
-  paid: { icon: Check, eyebrow: 'Order confirmed', title: 'Thank you.', text: 'Your payment was successful and your files are ready below. We’ve also emailed you a link to this page.' },
-  pending: { icon: Clock, eyebrow: 'Confirming payment', title: 'Almost there', text: 'We’re confirming your payment with the bank. This usually takes a few seconds.' },
-  failed: { icon: X, eyebrow: 'Payment not completed', title: 'Payment didn’t go through', text: 'The payment wasn’t completed. Your bag is saved, so you can try again.' },
-  cancelled: { icon: X, eyebrow: 'Payment not completed', title: 'Payment couldn’t start', text: 'We couldn’t start the payment, so nothing was charged. Your bag is saved. Please try again in a moment.' },
-  expired: { icon: X, eyebrow: 'Session expired', title: 'Payment session expired', text: 'This payment link has expired. Your bag is saved. Please check out again.' },
+  paid: { icon: Check, title: 'Thank you.', text: 'Your payment was successful and your files are ready below. We’ve also emailed you a link to this page.' },
+  pending: { icon: Clock, title: 'Almost there', text: 'We’re confirming your payment with the bank. This usually takes a few seconds.' },
+  failed: { icon: X, title: 'Payment didn’t go through', text: 'The payment wasn’t completed. Your bag is saved, so you can try again.' },
+  cancelled: { icon: X, title: 'Payment couldn’t start', text: 'We couldn’t start the payment, so nothing was charged. Your bag is saved. Please try again in a moment.' },
+  expired: { icon: X, title: 'Payment session expired', text: 'This payment link has expired. Your bag is saved. Please check out again.' },
 }
 
 function Downloads({ order }) {
@@ -30,7 +31,7 @@ function Downloads({ order }) {
       <div className="mt-2 divide-y divide-champagne/50">
         {order.items.map((item, i) => (
           <div key={i} className="py-5">
-            {order.items.length > 1 && <h3 className="label mb-2 text-espresso/70">{item.name}</h3>}
+            {order.items.length > 1 && <h3 className="label mb-2 text-espresso/70"><KeepWords text={item.name} /></h3>}
             {item.downloads ? (
               <DownloadList orderId={order.id} downloads={item.downloads} />
             ) : (
@@ -61,7 +62,7 @@ export default function Order() {
   const [polls, setPolls] = useState(0)
   const cleared = useRef(false)
 
-  useDocumentTitle(state.order?.status === 'paid' ? 'Order confirmed' : 'Your order')
+  useSeo({ title: state.order?.status === 'paid' ? 'Order confirmed' : 'Your order', noindex: true })
 
   useEffect(() => {
     if (!ready || (!user && !demo) || !id) return
@@ -125,8 +126,7 @@ export default function Order() {
         <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border ${o.status === 'paid' ? 'border-espresso bg-espresso text-ivory' : 'border-champagne'}`}>
           {o.status === 'pending' ? <LoaderCircle size={20} className="animate-spin" aria-hidden /> : <Icon size={20} strokeWidth={1.5} aria-hidden />}
         </span>
-        <p className="label mt-6 text-espresso/70">{copy.eyebrow}</p>
-        <h1 className="mt-3 font-serif text-5xl leading-none sm:text-6xl">{copy.title}</h1>
+        <h1 className="mt-6 font-serif text-5xl leading-none sm:text-6xl">{copy.title}</h1>
         <p className="mx-auto mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
           {o.status === 'failed' && o.paymentMessage ? `${o.paymentMessage}. ` : ''}
           {copy.text}
@@ -156,7 +156,7 @@ export default function Order() {
                 </Link>
                 <div className="min-w-0 flex-1">
                   {i.brand && <p className="label text-[0.625rem] text-espresso/70">{i.brand}</p>}
-                  <p className="line-clamp-2 text-sm">{i.name}</p>
+                  <p className="line-clamp-2 text-sm"><KeepWords text={i.name} /></p>
                 </div>
                 <p className="text-sm tabular-nums">{rupees(i.unitPaise * i.quantity)}</p>
               </li>

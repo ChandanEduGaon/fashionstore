@@ -3,12 +3,15 @@ import { ArrowRight, LoaderCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { useAsync } from '../hooks/useAsync'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
 import { EmptyState, ErrorState } from '../components/ui/States'
 import { fetchLibrary, fetchOrders } from '../lib/shop'
 import ProductImage from '../components/ui/ProductImage'
 import DownloadList from '../components/order/DownloadList'
 import { formatPrice } from '../lib/format'
+import { LogoImage } from '../components/ui/Logo'
+import Wrappable from '../components/ui/Wrappable'
+import KeepWords from '../components/ui/KeepWords'
 
 const STATUS = { paid: 'Ready to download', pending: 'Awaiting payment', failed: 'Payment failed', expired: 'Expired', cancelled: 'Not completed' }
 const date = (ms) => new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -33,7 +36,7 @@ function Library() {
           </Link>
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <p className="font-serif text-xl leading-snug">{x.name}</p>
+              <p className="font-serif text-xl leading-snug"><KeepWords text={x.name} /></p>
               <Link to={`/account/orders/${encodeURIComponent(x.orderId)}`} className="text-xs text-espresso/70 underline decoration-champagne underline-offset-4">
                 {x.purchasedAt ? `Bought ${date(x.purchasedAt)}` : 'View order'}
               </Link>
@@ -69,8 +72,8 @@ function Orders() {
             className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto_7rem_auto] sm:gap-x-6"
           >
             <div className="min-w-0 sm:order-1">
-              <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium tabular-nums [overflow-wrap:anywhere]">
-                {o.id}
+              <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium tabular-nums">
+                <span><Wrappable text={o.id} /></span>
                 {o.isDemo && <span className="label text-[0.5625rem] text-champagne">Sample</span>}
               </p>
               <p className="mt-1 text-xs whitespace-nowrap text-espresso/70">
@@ -93,7 +96,7 @@ function Orders() {
 }
 
 export default function Account() {
-  useDocumentTitle('Account')
+  useSeo({ title: 'Account', noindex: true })
   const { user, ready, logout } = useAuth()
   const { wishlist } = useStore()
 
@@ -102,9 +105,8 @@ export default function Account() {
   if (!user)
     return (
       <div className="container-luxe flex flex-col items-center pt-16 pb-28 text-center lg:pt-24">
-        <span className="mb-8 h-12 w-px bg-champagne" aria-hidden />
-        <p className="label text-espresso/70">My Account</p>
-        <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl">Welcome</h1>
+        <LogoImage variant="icon" alt="" className="mb-8 h-10" />
+        <h1 className="font-serif text-5xl leading-none sm:text-6xl">Welcome</h1>
         <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-espresso/75">
           Sign in with your email to download your purchases and check out faster. No password needed.
         </p>
@@ -118,8 +120,7 @@ export default function Account() {
     <div className="container-luxe pt-12 pb-24 lg:pt-16">
       <header className="mb-12 flex flex-col gap-6 border-b border-champagne/50 pb-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label text-espresso/70">My Account</p>
-          <h1 className="mt-4 font-serif text-5xl leading-none sm:text-6xl">Hello{user.name ? `, ${user.name.split(' ')[0]}` : ''}.</h1>
+          <h1 className="font-serif text-5xl leading-none sm:text-6xl">Hello{user.name ? `, ${user.name.split(' ')[0]}` : ''}.</h1>
           <p className="mt-3 text-sm text-espresso/70">{user.email}</p>
         </div>
         <div className="flex gap-6">

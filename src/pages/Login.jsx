@@ -4,13 +4,14 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, LoaderCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { safeNext } from '../lib/http'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSeo } from '../hooks/useSeo'
+import { LogoImage } from '../components/ui/Logo'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const fade = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -12 }, transition: { duration: 0.4 } }
 
 export default function Login() {
-  useDocumentTitle('Sign in')
+  useSeo({ title: 'Sign in', noindex: true })
   const { user, ready, requestCode, verifyCode } = useAuth()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
@@ -78,9 +79,8 @@ export default function Login() {
     <div className="container-luxe flex min-h-[70vh] items-center justify-center py-16">
       <div className="w-full max-w-md">
         <div className="mb-10 text-center">
-          <span className="mx-auto mb-8 block h-12 w-px bg-champagne" aria-hidden />
-          <p className="label text-espresso/70">{step === 'email' ? 'Welcome' : 'Check your inbox'}</p>
-          <h1 className="mt-4 font-serif text-5xl leading-none">{step === 'email' ? 'Sign in' : 'Enter your code'}</h1>
+          <LogoImage variant="icon" alt="" className="mx-auto mb-8 h-10" />
+          <h1 className="font-serif text-5xl leading-none">{step === 'email' ? 'Sign in' : 'Enter your code'}</h1>
           <p className="mx-auto mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-espresso/75">
             {step === 'email' ? (
               'No password needed. We’ll email you a one-time code. New here? We’ll create your account automatically.'

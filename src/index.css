@@ -28,6 +28,10 @@
     @apply bg-ivory font-sans text-espresso antialiased;
     overflow-x: hidden;
     font-feature-settings: "ss01";
+    /* Wrap between words only: never split a word across lines or hyphenate it. */
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
   }
   ::selection {
     @apply bg-espresso text-ivory;

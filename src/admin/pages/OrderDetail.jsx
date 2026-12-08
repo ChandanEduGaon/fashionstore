@@ -4,6 +4,7 @@ import { ArrowLeft, Ban, Copy, Mail, Phone, PlusCircle, RotateCcw, User } from '
 import { admin, bytes, dateTime, rupees, unwrap } from '../api'
 import { deviceLabel, logEntry, orderCustomer } from '../model'
 import { AffixInput, Badge, Button, Card, Empty, ErrorNote, Field, Modal, PageHeader, Spinner, StatusBadge, Table, Td, Th, useFeedback, useLoad } from '../ui'
+import Wrappable from '../../components/ui/Wrappable'
 
 /** An item's download state, from `downloads` (customer shape) or flat admin fields. */
 function itemDownloads(item) {
@@ -303,7 +304,7 @@ export default function OrderDetail() {
                   <p className="mt-1 text-xs text-espresso/55">
                     {[pay.method || pay.payment_method || pay.payment_group, dateTime(pay.created_at || pay.at || pay.paid_at)].filter(Boolean).join(' · ')}
                   </p>
-                  {(pay.cf_payment_id || pay.reference || pay.provider_id) && <p className="mt-1 font-mono text-[0.6875rem] break-all text-espresso/45">{pay.cf_payment_id || pay.reference || pay.provider_id}</p>}
+                  {(pay.cf_payment_id || pay.reference || pay.provider_id) && <p className="mt-1 font-mono text-[0.6875rem] text-espresso/45"><Wrappable text={pay.cf_payment_id || pay.reference || pay.provider_id} /></p>}
                   {pay.error && <p className="mt-1 text-xs">{pay.error}</p>}
                 </div>
               ))
@@ -312,7 +313,7 @@ export default function OrderDetail() {
 
           {o.payment_error && (
             <Card title="Payment error">
-              <p className="text-sm break-words text-espresso/75">{o.payment_error}</p>
+              <p className="text-sm text-espresso/75">{o.payment_error}</p>
             </Card>
           )}
         </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Download, LoaderCircle } from 'lucide-react'
 import { requestDownload } from '../../lib/shop'
+import Wrappable from '../ui/Wrappable'
 
 const date = (v) => new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -45,7 +46,7 @@ export default function DownloadList({ orderId, downloads, compact = false }) {
           return (
             <li key={f.id} className={`flex items-center justify-between gap-4 ${compact ? 'py-3' : 'py-4'}`}>
               <div className="min-w-0">
-                <p className="text-sm leading-snug [overflow-wrap:anywhere]">{f.name}</p>
+                <p className="text-sm leading-snug"><Wrappable text={f.name} /></p>
                 <p className="mt-1 text-xs text-espresso/70">
                   {[f.format, f.size, remaining != null && `${remaining} ${remaining === 1 ? 'download' : 'downloads'} left`].filter(Boolean).join(' · ')}
                 </p>

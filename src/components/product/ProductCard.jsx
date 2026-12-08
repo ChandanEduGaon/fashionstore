@@ -5,6 +5,7 @@ import ProductImage from '../ui/ProductImage'
 import Price from '../ui/Price'
 import { useStore } from '../../context/StoreContext'
 import { deliverySummary, prefetchProduct } from '../../lib/api'
+import KeepWords from '../ui/KeepWords'
 
 const productPath = (id) => `/product/${encodeURIComponent(id)}`
 
@@ -88,7 +89,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
 
       <Link to={productPath(product.id)} className="mt-4 flex flex-col gap-1.5">
         {product.brand && <span className="label text-[0.625rem] text-espresso/70">{product.brand}</span>}
-        <h3 className="line-clamp-2 text-sm leading-snug font-normal text-espresso">{product.name}</h3>
+        <h3 className="line-clamp-2 text-sm leading-snug font-normal text-espresso"><KeepWords text={product.name} /></h3>
         <div className="mt-1">
           <Price price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
         </div>
