@@ -18,7 +18,7 @@ function CategoryTile({ category, index, featured = false, className = '' }) {
             <h3 className={`mt-1 font-serif leading-none ${featured ? 'text-4xl' : 'text-[1.75rem]'}`}>{category.title}</h3>
             {category.blurb && <p className="mt-2 text-xs text-espresso/70">{category.blurb}</p>}
           </div>
-          <span className="mt-5 flex h-10 w-10 shrink-0 items-center justify-center border border-champagne transition-colors duration-500 group-hover:border-espresso group-hover:bg-espresso group-hover:text-ivory">
+          <span className="mt-5 flex h-10 w-10 shrink-0 items-center justify-center border border-ember transition-colors duration-500 group-hover:border-ember group-hover:bg-ember group-hover:text-ivory">
             <ArrowUpRight size={16} strokeWidth={1.3} aria-hidden />
           </span>
         </div>

@@ -45,7 +45,7 @@ export default function ProductShowcase({ id, title, description, action, catalo
                 [-1, ChevronLeft, 'Previous'],
                 [1, ChevronRight, 'Next'],
               ].map(([dir, Icon, label]) => (
-                <button key={label} type="button" onClick={() => scroll(dir)} aria-label={label} className="flex h-12 w-12 items-center justify-center border border-espresso/25 transition-colors hover:border-espresso hover:bg-espresso hover:text-ivory">
+                <button key={label} type="button" onClick={() => scroll(dir)} aria-label={label} className="flex h-12 w-12 items-center justify-center border border-espresso/25 transition-colors hover:border-ember hover:bg-ember hover:text-ivory">
                   <Icon size={18} strokeWidth={1.2} />
                 </button>
               ))}

@@ -35,7 +35,7 @@ export default function Hero() {
               Shop by Category
             </Link>
           </motion.div>
-          <motion.dl {...rise(0.65)} className="mt-14 hidden grid-cols-3 gap-6 border-t border-champagne/50 pt-6 lg:grid">
+          <motion.dl {...rise(0.65)} className="mt-14 hidden grid-cols-3 gap-6 border-t border-ember/50 pt-6 lg:grid">
             {[
               ['Ebooks', 'PDF & EPUB'],
               ['Guides', 'Step by step'],

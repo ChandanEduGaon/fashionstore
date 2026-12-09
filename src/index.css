@@ -8,7 +8,9 @@
   --color-*: initial;
   --color-ivory: #f5f0e8;
   --color-espresso: #30241f;
-  --color-champagne: #b99a72;
+  --color-champagne: #b99a72; /* admin accent */
+  --color-ember: #cc5500; /* storefront key colour: buttons and accents */
+  --color-ember-deep: #a84600;
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -43,6 +45,12 @@
   img {
     @apply select-none;
   }
+  /* Product page on phones: keep the page end clear of the fixed buy bar. */
+  @media (width < 64rem) {
+    body.has-buy-bar {
+      padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+    }
+  }
 }
 
 /* Reusable brand utilities */
@@ -56,10 +64,10 @@
   @apply label inline-flex min-h-12 items-center justify-center gap-3 px-8 transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-espresso text-ivory hover:bg-espresso/90;
+  @apply btn bg-ember text-ivory hover:bg-ember-deep;
 }
 @utility btn-outline {
-  @apply btn border border-espresso text-espresso hover:bg-espresso hover:text-ivory;
+  @apply btn border border-espresso text-espresso hover:border-ember hover:bg-ember hover:text-ivory;
 }
 @utility btn-ghost-light {
   @apply btn border border-ivory/70 text-ivory hover:bg-ivory hover:text-espresso;

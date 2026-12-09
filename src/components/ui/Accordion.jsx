@@ -6,7 +6,7 @@ export default function Accordion({ title, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
   const id = useId()
   return (
-    <div className="border-b border-champagne/50">
+    <div className="border-b border-ember/50">
       <h3>
         <button
           type="button"

@@ -6,7 +6,7 @@ export default function CatalogComingSoon() {
   return (
     <section className="py-20 lg:py-28" aria-labelledby="arriving-title">
       <div className="container-luxe">
-        <div className="grid items-center gap-10 border-y border-champagne/50 py-14 md:grid-cols-12 md:gap-12 lg:py-20">
+        <div className="grid items-center gap-10 border-y border-ember/50 py-14 md:grid-cols-12 md:gap-12 lg:py-20">
           <Reveal className="md:col-span-5 md:col-start-2">
             <Sketch scene="delivery" title="Hand-drawn box of new books on the way" className="mx-auto block h-auto w-full max-w-[440px]" />
           </Reveal>

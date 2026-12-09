@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import ProductImage from '../ui/ProductImage'
 
 /**
- * Mobile: swipeable full-bleed carousel with a counter.
+ * Mobile: swipeable full-bleed carousel with a counter. Kept short (under half the screen)
+ * and shows the whole cover, so the title and price are close to the top.
  * Desktop: thumbnail column + large image.
  */
 export default function ProductGallery({ images, name }) {
@@ -21,7 +22,7 @@ export default function ProductGallery({ images, name }) {
       <div className="relative -mx-5 sm:-mx-8 lg:hidden">
         <div ref={railRef} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
           {list.map((sources, i) => (
-            <ProductImage key={i} sources={sources} alt={`${name}, image ${i + 1}`} loading={i < 2 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'low'} className="aspect-[3/4] w-full shrink-0 snap-center" />
+            <ProductImage key={i} sources={sources} alt={`${name}, image ${i + 1}`} loading={i < 2 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'low'} className="h-[45svh] max-h-[24rem] min-h-[16rem] w-full shrink-0 snap-center" imgClassName="object-contain! py-4" />
           ))}
         </div>
         {list.length > 1 && (

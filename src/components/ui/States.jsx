@@ -17,7 +17,7 @@ export function ProductGridSkeleton({ count = 8, columns = 'grid-cols-2 lg:grid-
 
 export function ErrorState({ title = 'Something went wrong', message, onRetry }) {
   return (
-    <div className="flex flex-col items-center border-y border-champagne/50 px-6 py-16 text-center" role="alert">
+    <div className="flex flex-col items-center border-y border-ember/50 px-6 py-16 text-center" role="alert">
       <p className="label mb-4 text-espresso/70">Unable to load</p>
       <h3 className="font-serif text-3xl">{title}</h3>
       {message && <p className="mt-3 max-w-md text-sm leading-relaxed text-espresso/70">{message}</p>}
@@ -32,8 +32,8 @@ export function ErrorState({ title = 'Something went wrong', message, onRetry })
 
 export function EmptyState({ title, message, action }) {
   return (
-    <div className="flex flex-col items-center border-y border-champagne/50 px-6 py-16 text-center">
-      <span className="mb-6 h-10 w-px bg-champagne" aria-hidden />
+    <div className="flex flex-col items-center border-y border-ember/50 px-6 py-16 text-center">
+      <span className="mb-6 h-10 w-px bg-ember" aria-hidden />
       <h3 className="font-serif text-3xl sm:text-4xl">{title}</h3>
       {message && <p className="mt-3 max-w-md text-sm leading-relaxed text-espresso/70">{message}</p>}
       {action && (

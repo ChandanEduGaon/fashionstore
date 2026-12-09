@@ -80,7 +80,7 @@ function frame(main) {
         </ul></nav>
       </header>
       <main class="container-luxe max-w-3xl pt-8 pb-24 text-[0.9375rem] leading-relaxed">${main}</main>
-      <footer class="container-luxe border-t border-champagne/50 py-10 text-sm">
+      <footer class="container-luxe border-t border-ember/50 py-10 text-sm">
         <p><a href="/pages/contact">Contact</a> · <a href="/pages/privacy">Privacy</a> · <a href="/pages/terms">Terms</a> · <a href="/pages/refund-policy">Refunds</a> · <a href="/pages/shipping-policy">Delivery</a></p>
       </footer>`
 }

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Check, Download, FileText, Heart, Lock, Mail, Star } from 'lucide-react'
@@ -20,7 +21,7 @@ import KeepWords from '../components/ui/KeepWords'
 function ProductSkeleton() {
   return (
     <div className="container-luxe grid animate-pulse gap-10 pt-6 pb-20 lg:grid-cols-12 lg:gap-16 lg:pt-10" role="status" aria-label="Loading product">
-      <div className="-mx-5 aspect-[3/4] bg-espresso/[0.06] sm:-mx-8 lg:col-span-7 lg:mx-0" />
+      <div className="-mx-5 h-[45svh] max-h-[24rem] min-h-[16rem] bg-espresso/[0.06] sm:-mx-8 lg:col-span-7 lg:mx-0 lg:h-auto lg:max-h-none lg:aspect-[3/4]" />
       <div className="space-y-4 lg:col-span-5">
         <div className="h-3 w-24 bg-espresso/[0.06]" />
         <div className="h-10 w-4/5 bg-espresso/[0.06]" />
@@ -51,6 +52,12 @@ export default function Product() {
       : { title: error ? 'Product unavailable' : null, noindex: Boolean(error) },
   )
 
+  // Room under the footer for the fixed mobile buy bar (see .has-buy-bar in index.css).
+  useEffect(() => {
+    document.body.classList.add('has-buy-bar')
+    return () => document.body.classList.remove('has-buy-bar')
+  }, [])
+
   if (loading && !product) return <ProductSkeleton />
 
   if (error) {
@@ -77,6 +84,34 @@ export default function Product() {
   const files = deliverySummary(p)
   const access = p.accessDays ? `Download for ${p.accessDays} days after purchase` : 'Download any time, no expiry'
   const limit = p.downloadLimit ? `Up to ${p.downloadLimit} downloads per file` : null
+
+  const buyButtons = (
+    <>
+      <button
+        type="button"
+        onClick={() => (inBag ? setCartOpen(true) : addToCart(p))}
+        disabled={!canBuy}
+        className="btn-primary flex-1 gap-2 px-4 whitespace-nowrap"
+      >
+        {p.price == null ? 'Price unavailable' : soldOut ? 'Unavailable' : inBag ? (
+          <>
+            <Check size={15} aria-hidden /> In your bag
+          </>
+        ) : (
+          'Add to bag'
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleWishlist(p)}
+        aria-pressed={wished}
+        aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+        className="flex h-12 w-12 shrink-0 items-center justify-center border border-espresso/25 transition-colors hover:border-espresso"
+      >
+        <Heart size={18} strokeWidth={1.3} className={wished ? 'fill-espresso' : ''} />
+      </button>
+    </>
+  )
 
   const details = [
     ['Author', p.author],
@@ -126,14 +161,14 @@ export default function Product() {
 
               {p.rating != null && (
                 <p className="mt-4 flex items-center gap-2 text-xs text-espresso/75">
-                  <Star size={13} strokeWidth={1.3} className="fill-champagne text-champagne" aria-hidden />
+                  <Star size={13} strokeWidth={1.3} className="fill-ember text-ember" aria-hidden />
                   <span className="font-medium text-espresso tabular-nums">
                     {p.rating.toFixed(1)} <span className="sr-only">out of</span>
                     <span className="text-espresso/70"> / {p.ratingScale}</span>
                   </span>
                   {p.totalRatings != null && <span className="tabular-nums">· {p.totalRatings.toLocaleString('en-IN')} ratings</span>}
                   {p.totalReviews != null && (
-                    <a href="#reviews" className="underline decoration-champagne underline-offset-4 tabular-nums">
+                    <a href="#reviews" className="underline decoration-ember underline-offset-4 tabular-nums">
                       {p.totalReviews.toLocaleString('en-IN')} reviews
                     </a>
                   )}
@@ -141,7 +176,9 @@ export default function Product() {
               )}
 
               <div className="mt-6">
-                <Price price={p.price} originalPrice={p.originalPrice} discount={p.discount} currency={p.currency} size="lg" />
+                <div className="hidden lg:block">
+                  <Price price={p.price} originalPrice={p.originalPrice} discount={p.discount} currency={p.currency} size="lg" />
+                </div>
                 {soldOut && (
                   <p className="mt-3 flex items-center gap-2 text-sm text-espresso/85" role="status">
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-espresso/50" aria-hidden />
@@ -149,7 +186,7 @@ export default function Product() {
                   </p>
                 )}
                 {files && (
-                  <p className="mt-4 flex items-center gap-2 text-sm text-espresso/80">
+                  <p className="mt-4 hidden items-center gap-2 text-sm text-espresso/80 lg:flex">
                     <FileText size={15} strokeWidth={1.3} aria-hidden />
                     {files}
                   </p>
@@ -157,32 +194,8 @@ export default function Product() {
                 {p.shortDescription && <p className="mt-5 text-[0.9375rem] leading-relaxed text-espresso/80">{p.shortDescription}</p>}
               </div>
 
-              <div className="mt-8 space-y-7 border-t border-champagne/50 pt-7">
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => (inBag ? setCartOpen(true) : addToCart(p))}
-                    disabled={!canBuy}
-                    className="btn-primary flex-1 gap-2 px-4 whitespace-nowrap"
-                  >
-                    {p.price == null ? 'Price unavailable' : soldOut ? 'Unavailable' : inBag ? (
-                      <>
-                        <Check size={15} aria-hidden /> In your bag
-                      </>
-                    ) : (
-                      'Add to bag'
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleWishlist(p)}
-                    aria-pressed={wished}
-                    aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center border border-espresso/25 transition-colors hover:border-espresso"
-                  >
-                    <Heart size={18} strokeWidth={1.3} className={wished ? 'fill-espresso' : ''} />
-                  </button>
-                </div>
+              <div className={`mt-8 space-y-7 border-t border-ember/50 pt-7 ${p.previewUrl ? '' : 'hidden lg:block'}`}>
+                <div className="hidden gap-3 lg:flex">{buyButtons}</div>
                 {p.previewUrl && (
                   <a href={p.previewUrl} target="_blank" rel="noopener noreferrer" className="btn-outline w-full gap-2">
                     <FileText size={14} aria-hidden /> Read a free sample
@@ -190,7 +203,7 @@ export default function Product() {
                 )}
               </div>
 
-              <ul className="mt-8 grid grid-cols-3 gap-3 border-y border-champagne/50 py-5 text-center text-[0.6875rem] leading-snug text-espresso/75">
+              <ul className="mt-8 grid grid-cols-3 gap-3 border-y border-ember/50 py-5 text-center text-[0.6875rem] leading-snug text-espresso/75">
                 <li className="flex flex-col items-center gap-2">
                   <Download size={18} strokeWidth={1.2} className="text-espresso" aria-hidden />
                   Instant download
@@ -213,7 +226,7 @@ export default function Product() {
                 )}
                 {details.length > 0 && (
                   <Accordion title="Product details" defaultOpen={!p.description}>
-                    <dl className="divide-y divide-champagne/30">
+                    <dl className="divide-y divide-ember/30">
                       {details.map(([k, v]) => (
                         <div key={k} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-2.5">
                           <dt className="text-espresso/70">{k}</dt>
@@ -226,13 +239,13 @@ export default function Product() {
                 <Accordion title="Delivery & refunds">
                   <p>
                     This is a digital product. Nothing is shipped: after payment your files are ready to download from the order page and My Account.{' '}
-                    <Link to="/pages/shipping-policy" className="underline decoration-champagne underline-offset-4">
+                    <Link to="/pages/shipping-policy" className="underline decoration-ember underline-offset-4">
                       Delivery policy
                     </Link>
                   </p>
                   <p className="mt-3">
                     Because files can’t be returned once downloaded, refunds are given for duplicate payments, faulty files or files that never reached you.{' '}
-                    <Link to="/pages/refund-policy" className="underline decoration-champagne underline-offset-4">
+                    <Link to="/pages/refund-policy" className="underline decoration-ember underline-offset-4">
                       Refund & cancellation policy
                     </Link>
                   </p>
@@ -253,6 +266,20 @@ export default function Product() {
         layout="rail"
         action={{ label: 'View all', to: '/shop' }}
       />
+
+      {/* Mobile: price, type and size, and the buy buttons stay pinned to the bottom. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ember/40 bg-ivory/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(48,36,31,0.25)] backdrop-blur-md sm:px-8 lg:hidden">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <Price price={p.price} originalPrice={p.originalPrice} discount={p.discount} currency={p.currency} size="lg" />
+          {files && (
+            <p className="flex min-w-0 shrink items-center gap-1.5 pb-1 text-right text-xs text-espresso/75">
+              <FileText size={13} strokeWidth={1.3} className="shrink-0" aria-hidden />
+              <span className="truncate">{files}</span>
+            </p>
+          )}
+        </div>
+        <div className="flex gap-3">{buyButtons}</div>
+      </div>
     </>
   )
 }

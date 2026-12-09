@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 /**
  * Hand-drawn brand art. Every scene is a list of strokes and shapes in a 400 × 400 box, drawn in
  * order when it scrolls into view. Brand colours only: ink (espresso, or ivory on dark sections),
- * champagne accents and paper fills. A displacement filter gives the lines a hand-made wobble.
+ * ember accents and paper fills. A displacement filter gives the lines a hand-made wobble.
  *
  * Element types:
  *   paper | tint | hatch      filled shape with an ink outline
@@ -164,8 +164,8 @@ export const SCENES = {
 }
 
 const TONES = {
-  light: { ink: 'stroke-espresso', paper: 'fill-ivory', tint: 'fill-champagne/45' },
-  dark: { ink: 'stroke-ivory', paper: 'fill-espresso', tint: 'fill-champagne/35' },
+  light: { ink: 'stroke-espresso', paper: 'fill-ivory', tint: 'fill-ember/45' },
+  dark: { ink: 'stroke-ivory', paper: 'fill-espresso', tint: 'fill-ember/35' },
 }
 
 const ease = [0.22, 1, 0.36, 1]
@@ -200,7 +200,7 @@ export default function Sketch({ scene, tone = 'light', title, className = '', a
           <feDisplacementMap in="SourceGraphic" scale="2.6" />
         </filter>
         <pattern id={`hatch-${uid}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-          <line x1="0" y1="0" x2="0" y2="7" className="stroke-champagne" strokeWidth="1.4" />
+          <line x1="0" y1="0" x2="0" y2="7" className="stroke-ember" strokeWidth="1.4" />
         </pattern>
       </defs>
       <g filter={`url(#wobble-${uid})`} strokeLinecap="round" strokeLinejoin="round">
@@ -214,7 +214,7 @@ export default function Sketch({ scene, tone = 'light', title, className = '', a
               </g>
             )
           }
-          const stroke = type === 'accent' ? 'stroke-champagne' : t.ink
+          const stroke = type === 'accent' ? 'stroke-ember' : t.ink
           const width = type === 'thin' || type === 'dash' ? 1.6 : type === 'accent' ? 2.8 : 2.4
           return (
             <motion.path

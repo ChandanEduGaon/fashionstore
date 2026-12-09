@@ -15,7 +15,7 @@ export default function Price({ price, originalPrice, discount, currency, size =
         </span>
       )}
       {discount != null && (
-        <span className="text-xs font-medium tracking-wide text-espresso underline decoration-champagne decoration-2 underline-offset-4">
+        <span className="text-xs font-medium tracking-wide text-espresso underline decoration-ember decoration-2 underline-offset-4">
           {discount}% off
         </span>
       )}

@@ -52,7 +52,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
         </Link>
 
         {product.discount != null && (
-          <span className="label pointer-events-none absolute top-3 left-3 bg-champagne px-2.5 py-1.5 text-[0.625rem] text-espresso">
+          <span className="label pointer-events-none absolute top-3 left-3 bg-ember px-2.5 py-1.5 text-[0.625rem] text-ivory">
             −{product.discount}%
           </span>
         )}
@@ -75,7 +75,7 @@ export default function ProductCard({ product, index = 0, priority = false }) {
             <button
               type="button"
               onClick={() => (inBag ? setCartOpen(true) : addToCart(product))}
-              className={`label flex min-h-11 w-full items-center justify-center gap-2 bg-ivory/95 text-[0.625rem] text-espresso backdrop-blur-sm transition-all duration-500 hover:bg-espresso hover:text-ivory ${
+              className={`label flex min-h-11 w-full items-center justify-center gap-2 bg-ivory/95 text-[0.625rem] text-espresso backdrop-blur-sm transition-all duration-500 hover:bg-ember hover:text-ivory ${
                 inBag ? '' : 'lg:translate-y-2 lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100'
               }`}
               aria-label={inBag ? `${product.name} is in your bag. View bag` : `Add ${product.name} to bag`}

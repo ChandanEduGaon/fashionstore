@@ -39,7 +39,7 @@ export default function DownloadList({ orderId, downloads, compact = false }) {
 
   return (
     <div>
-      <ul className="divide-y divide-champagne/30">
+      <ul className="divide-y divide-ember/30">
         {downloads.files.map((f) => {
           const remaining = left[f.id] ?? f.left
           const usedUp = remaining === 0

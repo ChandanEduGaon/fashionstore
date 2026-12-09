@@ -128,7 +128,7 @@ export default function Shop() {
         {!category && !q && !view && <p className="mx-auto mt-5 max-w-xl text-[0.9375rem] leading-relaxed text-espresso/75">{SHOP_SEO.intro}</p>}
       </header>
 
-      <nav aria-label="Categories" className="border-y border-champagne/40">
+      <nav aria-label="Categories" className="border-y border-ember/40">
         <ul className="no-scrollbar container-luxe flex gap-7 overflow-x-auto lg:justify-center">
           {chips.map((c) => (
             <li key={c.label} className="shrink-0">
@@ -138,7 +138,7 @@ export default function Shop() {
                 className={`label relative flex min-h-12 items-center text-[0.625rem] transition-colors ${c.active ? 'text-espresso' : 'text-espresso/70 hover:text-espresso'}`}
               >
                 {c.label}
-                {c.active && <motion.span layoutId="shop-chip" className="absolute inset-x-0 bottom-0 h-px bg-champagne" />}
+                {c.active && <motion.span layoutId="shop-chip" className="absolute inset-x-0 bottom-0 h-px bg-ember" />}
               </Link>
             </li>
           ))}
@@ -150,7 +150,7 @@ export default function Shop() {
           <p className="text-xs text-espresso/70" aria-live="polite">
             {state.loading ? 'Loading' : `${products.length} ${products.length === 1 ? 'product' : 'products'}`}
             {q && !state.loading && (
-              <button type="button" onClick={() => setParam('q', null)} className="ml-3 inline-flex items-center gap-1 underline decoration-champagne underline-offset-4">
+              <button type="button" onClick={() => setParam('q', null)} className="ml-3 inline-flex items-center gap-1 underline decoration-ember underline-offset-4">
                 Clear search <X size={12} aria-hidden />
               </button>
             )}
@@ -201,7 +201,7 @@ export default function Shop() {
                   Viewed {Math.min(state.offset, state.total)} of {state.total}
                 </p>
                 <div className="h-px w-40 bg-espresso/10">
-                  <div className="h-px bg-champagne" style={{ width: `${(Math.min(state.offset, state.total) / state.total) * 100}%` }} />
+                  <div className="h-px bg-ember" style={{ width: `${(Math.min(state.offset, state.total) / state.total) * 100}%` }} />
                 </div>
                 <button type="button" onClick={loadMore} disabled={state.loadingMore} className="btn-outline mt-2 min-w-48">
                   {state.loadingMore ? <LoaderCircle size={16} className="animate-spin" aria-label="Loading" /> : 'Load more'}

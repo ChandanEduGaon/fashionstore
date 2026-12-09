@@ -15,7 +15,7 @@ export default function BrandStory() {
         <div className="order-2 lg:order-1 lg:col-span-6 lg:self-center">
           <Reveal>
             <h2 id="story-title" className="font-serif text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
-              Knowledge you can <em className="italic text-champagne">actually</em> use.
+              Knowledge you can <em className="italic text-ember">actually</em> use.
             </h2>
           </Reveal>
           <Reveal delay={0.2}>

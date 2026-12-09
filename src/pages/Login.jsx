@@ -162,7 +162,7 @@ export default function Login() {
                 >
                   <ArrowLeft size={13} aria-hidden /> Change email
                 </button>
-                <button type="button" onClick={sendCode} disabled={busy || cooldown > 0} className="underline decoration-champagne underline-offset-4 disabled:no-underline disabled:opacity-60">
+                <button type="button" onClick={sendCode} disabled={busy || cooldown > 0} className="underline decoration-ember underline-offset-4 disabled:no-underline disabled:opacity-60">
                   {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
                 </button>
               </div>
@@ -171,7 +171,7 @@ export default function Login() {
         </AnimatePresence>
 
         {error && (
-          <p id="login-error" role="alert" className="mt-5 border-l-2 border-champagne pl-3 text-sm text-espresso">
+          <p id="login-error" role="alert" className="mt-5 border-l-2 border-ember pl-3 text-sm text-espresso">
             {error}
           </p>
         )}

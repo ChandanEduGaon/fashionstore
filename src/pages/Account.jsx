@@ -28,7 +28,7 @@ function Library() {
   if (!data.length)
     return <EmptyState title="Nothing to download yet" message="Products you buy appear here, ready to download any time." action={{ label: 'Browse new releases', to: '/shop?view=new' }} />
   return (
-    <ul className="divide-y divide-champagne/40 border-y border-champagne/40">
+    <ul className="divide-y divide-ember/40 border-y border-ember/40">
       {data.map((x) => (
         <li key={`${x.orderId}:${x.productId}`} className="grid gap-5 py-6 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-6">
           <Link to={`/product/${encodeURIComponent(x.productId)}`} className="hidden w-20 sm:block">
@@ -37,7 +37,7 @@ function Library() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p className="font-serif text-xl leading-snug"><KeepWords text={x.name} /></p>
-              <Link to={`/account/orders/${encodeURIComponent(x.orderId)}`} className="text-xs text-espresso/70 underline decoration-champagne underline-offset-4">
+              <Link to={`/account/orders/${encodeURIComponent(x.orderId)}`} className="text-xs text-espresso/70 underline decoration-ember underline-offset-4">
                 {x.purchasedAt ? `Bought ${date(x.purchasedAt)}` : 'View order'}
               </Link>
             </div>
@@ -63,7 +63,7 @@ function Orders() {
   if (!data.length)
     return <EmptyState title="No orders yet" message="When you place an order, it will appear here." action={{ label: 'Start shopping', to: '/shop?view=new' }} />
   return (
-    <ul className="divide-y divide-champagne/40 border-y border-champagne/40">
+    <ul className="divide-y divide-ember/40 border-y border-ember/40">
       {data.map((o) => (
         <li key={o.id}>
           {/* Phones: [order no. · price] / [date] / [status · arrow]. From sm: one row. */}
@@ -74,7 +74,7 @@ function Orders() {
             <div className="min-w-0 sm:order-1">
               <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium tabular-nums">
                 <span><Wrappable text={o.id} /></span>
-                {o.isDemo && <span className="label text-[0.5625rem] text-champagne">Sample</span>}
+                {o.isDemo && <span className="label text-[0.5625rem] text-ember">Sample</span>}
               </p>
               <p className="mt-1 text-xs whitespace-nowrap text-espresso/70">
                 {date(o.createdAt)} · {o.items.length} {o.items.length === 1 ? 'product' : 'products'}
@@ -84,7 +84,7 @@ function Orders() {
             <span
               className={`label inline-flex items-center gap-2 justify-self-start text-[0.625rem] whitespace-nowrap sm:order-2 sm:justify-self-end ${o.status === 'paid' ? 'text-espresso' : 'text-espresso/70'}`}
             >
-              <span className={`inline-block h-1.5 w-1.5 rounded-full ${o.status === 'paid' ? 'bg-champagne' : 'bg-espresso/30'}`} aria-hidden />
+              <span className={`inline-block h-1.5 w-1.5 rounded-full ${o.status === 'paid' ? 'bg-ember' : 'bg-espresso/30'}`} aria-hidden />
               {STATUS[o.status] || o.status}
             </span>
             <ArrowRight size={15} strokeWidth={1.3} className="justify-self-end transition-transform group-hover:translate-x-1 sm:order-4" aria-hidden />
@@ -118,7 +118,7 @@ export default function Account() {
 
   return (
     <div className="container-luxe pt-12 pb-24 lg:pt-16">
-      <header className="mb-12 flex flex-col gap-6 border-b border-champagne/50 pb-10 sm:flex-row sm:items-end sm:justify-between">
+      <header className="mb-12 flex flex-col gap-6 border-b border-ember/50 pb-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-serif text-5xl leading-none sm:text-6xl">Hello{user.name ? `, ${user.name.split(' ')[0]}` : ''}.</h1>
           <p className="mt-3 text-sm text-espresso/70">{user.email}</p>

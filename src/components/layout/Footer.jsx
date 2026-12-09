@@ -51,7 +51,7 @@ export default function Footer() {
           <ul className="mt-8 flex gap-6">
             {SOCIAL.map((s) => (
               <li key={s.label}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="label link-underline text-[0.625rem] text-champagne">
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="label link-underline text-[0.625rem] text-ember">
                   {s.label}
                 </a>
               </li>
@@ -62,7 +62,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:col-span-7">
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h3 className="label mb-5 text-champagne">{col.title}</h3>
+            <h3 className="label mb-5 text-ember">{col.title}</h3>
             <ul className="space-y-3">
               {col.links.map((l) => (
                 <li key={l.label}>
@@ -79,7 +79,7 @@ export default function Footer() {
       <div className="border-t border-ivory/15">
         <div className="container-luxe flex flex-col gap-3 py-6 text-xs text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Ivana’s Store. All rights reserved.</p>
-          <p className="label text-[0.625rem] text-champagne">Be updated with trends</p>
+          <p className="label text-[0.625rem] text-ember">Be updated with trends</p>
         </div>
       </div>
     </footer>

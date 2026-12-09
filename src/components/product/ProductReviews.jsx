@@ -35,7 +35,7 @@ export default function ProductReviews({ productId }) {
   if (state.loading || state.error || state.items.length === 0) return null
 
   return (
-    <section id="reviews" className="scroll-mt-28 border-t border-champagne/40 py-20 lg:py-24" aria-labelledby="reviews-title">
+    <section id="reviews" className="scroll-mt-28 border-t border-ember/40 py-20 lg:py-24" aria-labelledby="reviews-title">
       <div className="container-luxe">
         <Reveal className="mb-12 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
@@ -49,7 +49,7 @@ export default function ProductReviews({ productId }) {
 
         <ul className="columns-1 gap-6 sm:columns-2 lg:columns-3">
           {state.items.map((r, i) => (
-            <li key={`${r.index}-${i}`} className="mb-6 break-inside-avoid border-t border-champagne/50 pt-6">
+            <li key={`${r.index}-${i}`} className="mb-6 break-inside-avoid border-t border-ember/50 pt-6">
               {r.text && <p className="font-serif text-xl leading-snug">“{r.text}”</p>}
               {r.images.length > 0 && (
                 <div className="mt-4 grid grid-cols-3 gap-2">

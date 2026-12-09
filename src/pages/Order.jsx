@@ -26,9 +26,9 @@ const COPY = {
 
 function Downloads({ order }) {
   return (
-    <section aria-labelledby="downloads-title" className="mx-auto mt-14 max-w-2xl border border-champagne/60 p-6 sm:p-8">
+    <section aria-labelledby="downloads-title" className="mx-auto mt-14 max-w-2xl border border-ember/60 p-6 sm:p-8">
       <h2 id="downloads-title" className="font-serif text-2xl">Your downloads</h2>
-      <div className="mt-2 divide-y divide-champagne/50">
+      <div className="mt-2 divide-y divide-ember/50">
         {order.items.map((item, i) => (
           <div key={i} className="py-5">
             {order.items.length > 1 && <h3 className="label mb-2 text-espresso/70"><KeepWords text={item.name} /></h3>}
@@ -118,12 +118,12 @@ export default function Order() {
   return (
     <div className="container-luxe pt-12 pb-24 lg:pt-16">
       {o.isDemo && (
-        <p className="mx-auto mb-8 max-w-2xl border border-dashed border-champagne px-4 py-2 text-center text-xs text-espresso/80">
+        <p className="mx-auto mb-8 max-w-2xl border border-dashed border-ember px-4 py-2 text-center text-xs text-espresso/80">
           Sample order for previewing in development. It isn’t a real order and doesn’t appear on the live site.
         </p>
       )}
       <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-2xl text-center">
-        <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border ${o.status === 'paid' ? 'border-espresso bg-espresso text-ivory' : 'border-champagne'}`}>
+        <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border ${o.status === 'paid' ? 'border-espresso bg-espresso text-ivory' : 'border-ember'}`}>
           {o.status === 'pending' ? <LoaderCircle size={20} className="animate-spin" aria-hidden /> : <Icon size={20} strokeWidth={1.5} aria-hidden />}
         </span>
         <h1 className="mt-6 font-serif text-5xl leading-none sm:text-6xl">{copy.title}</h1>
@@ -145,10 +145,10 @@ export default function Order() {
 
       {o.status === 'paid' && <Downloads order={o} />}
 
-      <div className="mx-auto mt-16 grid max-w-4xl gap-10 border-t border-champagne/50 pt-10 md:grid-cols-5">
+      <div className="mx-auto mt-16 grid max-w-4xl gap-10 border-t border-ember/50 pt-10 md:grid-cols-5">
         <section className="md:col-span-3" aria-label="Items">
           <h2 className="label mb-4">Items</h2>
-          <ul className="divide-y divide-champagne/30">
+          <ul className="divide-y divide-ember/30">
             {o.items.map((i, idx) => (
               <li key={idx} className="flex gap-4 py-4">
                 <Link to={`/product/${encodeURIComponent(i.productId)}`} className="w-16 shrink-0">
@@ -174,7 +174,7 @@ export default function Order() {
               </p>
             </div>
           )}
-          <dl className="space-y-2 border-t border-champagne/50 pt-6 text-sm">
+          <dl className="space-y-2 border-t border-ember/50 pt-6 text-sm">
             <div className="flex justify-between">
               <dt className="text-espresso/75">Subtotal</dt>
               <dd className="tabular-nums">{rupees(o.subtotalPaise)}</dd>

@@ -168,7 +168,7 @@ export default function Checkout() {
       <form onSubmit={pay} noValidate className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="space-y-12 lg:col-span-7">
           <section aria-labelledby="contact-title">
-            <h2 id="contact-title" className="mb-6 flex items-baseline justify-between border-b border-champagne/50 pb-3 font-serif text-2xl">
+            <h2 id="contact-title" className="mb-6 flex items-baseline justify-between border-b border-ember/50 pb-3 font-serif text-2xl">
               Contact
               <span className="font-sans text-xs text-espresso/70">{user.email}</span>
             </h2>
@@ -199,7 +199,7 @@ export default function Checkout() {
           </section>
 
           <section aria-labelledby="delivery-title" className="flex items-start gap-4 bg-espresso/[0.03] p-5 text-sm leading-relaxed text-espresso/85">
-            <Download size={18} strokeWidth={1.4} className="mt-0.5 shrink-0 text-champagne" aria-hidden />
+            <Download size={18} strokeWidth={1.4} className="mt-0.5 shrink-0 text-ember" aria-hidden />
             <div>
               <h2 id="delivery-title" className="font-medium text-espresso">Instant digital delivery</h2>
               <p className="mt-1">
@@ -211,7 +211,7 @@ export default function Checkout() {
 
         {/* Order summary */}
         <aside className="lg:col-span-5" aria-labelledby="summary-title">
-          <div className="border border-champagne/60 p-6 sm:p-8 lg:sticky lg:top-8">
+          <div className="border border-ember/60 p-6 sm:p-8 lg:sticky lg:top-8">
             <h2 id="summary-title" className="mb-6 font-serif text-2xl">
               Order summary
             </h2>
@@ -225,7 +225,7 @@ export default function Checkout() {
             ) : q ? (
               <>
                 {q.unavailable.length > 0 && (
-                  <div className="mb-6 border-l-2 border-champagne bg-espresso/[0.03] p-4" role="alert">
+                  <div className="mb-6 border-l-2 border-ember bg-espresso/[0.03] p-4" role="alert">
                     <p className="flex items-center gap-2 text-sm font-medium">
                       <AlertCircle size={15} aria-hidden /> Some products need your attention
                     </p>
@@ -246,13 +246,13 @@ export default function Checkout() {
                         )
                       })}
                     </ul>
-                    <Link to="/shop" className="mt-3 inline-block text-xs underline decoration-champagne underline-offset-4">
+                    <Link to="/shop" className="mt-3 inline-block text-xs underline decoration-ember underline-offset-4">
                       Continue shopping
                     </Link>
                   </div>
                 )}
 
-                <ul className="divide-y divide-champagne/30">
+                <ul className="divide-y divide-ember/30">
                   {q.lines.map((l) => (
                     <li key={keyOf(l)} className="flex gap-4 py-4 first:pt-0">
                       <div className="relative w-16 shrink-0">
@@ -267,11 +267,11 @@ export default function Checkout() {
                 </ul>
 
                 {q.lines.length > 0 && q.unavailable.length === 0 && (
-                  <div className="mt-6 border-t border-champagne/50 pt-6">
+                  <div className="mt-6 border-t border-ember/50 pt-6">
                     {couponCode ? (
-                      <div className="flex items-center justify-between gap-3 border border-champagne/70 px-4 py-3">
+                      <div className="flex items-center justify-between gap-3 border border-ember/70 px-4 py-3">
                         <p className="flex min-w-0 items-center gap-2 text-sm">
-                          <Tag size={14} strokeWidth={1.5} className="shrink-0 text-champagne" aria-hidden />
+                          <Tag size={14} strokeWidth={1.5} className="shrink-0 text-ember" aria-hidden />
                           <span className="font-medium tracking-wide">{couponCode}</span>
                           {q.coupon?.description && <span className="truncate text-xs text-espresso/70">· {q.coupon.description}</span>}
                         </p>
@@ -321,7 +321,7 @@ export default function Checkout() {
                 )}
 
                 {q.lines.length > 0 && (
-                <dl className="mt-6 space-y-3 border-t border-champagne/50 pt-6 text-sm">
+                <dl className="mt-6 space-y-3 border-t border-ember/50 pt-6 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-espresso/75">Subtotal</dt>
                     <dd className="tabular-nums">{rupees(q.subtotalPaise)}</dd>
@@ -332,7 +332,7 @@ export default function Checkout() {
                       <dd className="tabular-nums">−{rupees(q.discountPaise)}</dd>
                     </div>
                   )}
-                  <div className="flex items-baseline justify-between border-t border-champagne/50 pt-4">
+                  <div className="flex items-baseline justify-between border-t border-ember/50 pt-4">
                     <dt className="label">Total</dt>
                     <dd className="font-serif text-3xl tabular-nums">{rupees(q.totalPaise)}</dd>
                   </div>
@@ -340,7 +340,7 @@ export default function Checkout() {
                 )}
 
                 {payError && (
-                  <p className="mt-5 border-l-2 border-champagne pl-3 text-sm" role="alert">
+                  <p className="mt-5 border-l-2 border-ember pl-3 text-sm" role="alert">
                     {payError}
                   </p>
                 )}

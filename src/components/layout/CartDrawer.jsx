@@ -18,7 +18,7 @@ export default function CartDrawer() {
 
   return (
     <Drawer open={cartOpen} onClose={close} side="right" label="Shopping bag">
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-champagne/40 px-6">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-ember/40 px-6">
         <h2 className="label">Your bag {cartCount > 0 && <span className="text-espresso/70">({cartCount})</span>}</h2>
         <button type="button" onClick={close} aria-label="Close bag" className="-mr-2 p-2">
           <X size={20} strokeWidth={1.25} />
@@ -27,7 +27,7 @@ export default function CartDrawer() {
 
       {cart.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-          <span className="mb-6 h-10 w-px bg-champagne" aria-hidden />
+          <span className="mb-6 h-10 w-px bg-ember" aria-hidden />
           <p className="font-serif text-3xl">Your bag is empty</p>
           <p className="mt-3 text-sm text-espresso/70">Ebooks, guides and templates, ready the moment you pay.</p>
           <Link to="/shop?view=new" onClick={close} className="btn-primary mt-8">
@@ -36,12 +36,12 @@ export default function CartDrawer() {
         </div>
       ) : (
         <>
-          <p className="flex shrink-0 items-center gap-2 border-b border-champagne/40 px-6 py-4 text-xs text-espresso/80">
-            <Download size={14} strokeWidth={1.4} className="text-champagne" aria-hidden />
+          <p className="flex shrink-0 items-center gap-2 border-b border-ember/40 px-6 py-4 text-xs text-espresso/80">
+            <Download size={14} strokeWidth={1.4} className="text-ember" aria-hidden />
             Instant download after payment. Nothing to wait for.
           </p>
 
-          <ul className="flex-1 divide-y divide-champagne/30 overflow-y-auto px-6">
+          <ul className="flex-1 divide-y divide-ember/30 overflow-y-auto px-6">
             <AnimatePresence initial={false}>
               {cart.map((line) => (
                 <motion.li
@@ -63,7 +63,7 @@ export default function CartDrawer() {
                         {line.product.formats?.length > 0 && <p className="mt-1 text-xs text-espresso/70">{line.product.formats.join(', ')}</p>}
                         {stockOf(line).note && (
                           <p className={`mt-1.5 flex items-center gap-1.5 text-xs ${stockOf(line).soldOut ? 'font-medium text-espresso' : 'text-espresso/80'}`}>
-                            <span className={`inline-block h-1.5 w-1.5 rounded-full ${stockOf(line).soldOut ? 'bg-espresso/60' : 'bg-champagne'}`} aria-hidden />
+                            <span className={`inline-block h-1.5 w-1.5 rounded-full ${stockOf(line).soldOut ? 'bg-espresso/60' : 'bg-ember'}`} aria-hidden />
                             {stockOf(line).note}
                           </p>
                         )}
@@ -82,13 +82,13 @@ export default function CartDrawer() {
             </AnimatePresence>
           </ul>
 
-          <div className="shrink-0 border-t border-champagne/40 px-6 py-6">
+          <div className="shrink-0 border-t border-ember/40 px-6 py-6">
             <div className="flex items-baseline justify-between">
               <span className="label">Subtotal</span>
               <span className="font-serif text-2xl tabular-nums">{formatPrice(subtotal)}</span>
             </div>
             {soldOutCount > 0 && (
-              <p className="mt-4 border-l-2 border-champagne pl-3 text-xs" role="alert">
+              <p className="mt-4 border-l-2 border-ember pl-3 text-xs" role="alert">
                 {soldOutCount === 1 ? 'One product in your bag is' : `${soldOutCount} products in your bag are`} no longer available. Remove {soldOutCount === 1 ? 'it' : 'them'} to check out.
               </p>
             )}

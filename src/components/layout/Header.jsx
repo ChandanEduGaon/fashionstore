@@ -27,7 +27,7 @@ function IconButton({ label, onClick, to, children, badge, className = '' }) {
     <>
       {children}
       {badge > 0 && (
-        <span className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[0.5625rem] font-medium text-ivory tabular-nums">
+        <span className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 text-[0.5625rem] font-medium text-ivory tabular-nums">
           {badge}
         </span>
       )}
@@ -71,7 +71,7 @@ export default function Header() {
         animate={{ y: hidden && !menuOpen ? '-100%' : '0%' }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className={`sticky top-0 z-40 bg-ivory/95 backdrop-blur-md transition-[border-color] duration-500 ${
-          scrolled ? 'border-b border-champagne/40' : 'border-b border-transparent'
+          scrolled ? 'border-b border-ember/40' : 'border-b border-transparent'
         }`}
       >
         <div className="container-luxe flex h-16 items-center justify-between gap-6 lg:h-20">
@@ -90,14 +90,14 @@ export default function Header() {
                         {link.label}
                       </Link>
                       {active && (
-                        <motion.span layoutId="nav-active" className="absolute -bottom-1 left-0 h-px w-full bg-champagne" transition={{ duration: 0.4 }} />
+                        <motion.span layoutId="nav-active" className="absolute -bottom-1 left-0 h-px w-full bg-ember" transition={{ duration: 0.4 }} />
                       )}
                     </li>
                   )
                 })}
               </ul>
             </nav>
-            <span className="mr-2 hidden h-5 w-px bg-champagne/60 lg:block" aria-hidden />
+            <span className="mr-2 hidden h-5 w-px bg-ember/60 lg:block" aria-hidden />
             <IconButton label="Search" onClick={() => setSearchOpen(true)}>
               <Search {...iconProps} />
             </IconButton>
@@ -119,7 +119,7 @@ export default function Header() {
 
       {/* Mobile navigation drawer */}
       <Drawer open={menuOpen} onClose={closeMenu} side="right" label="Menu">
-        <div className="flex h-16 items-center justify-between border-b border-champagne/40 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-ember/40 px-5">
           <Logo onClick={closeMenu} className="h-8" />
           <button type="button" onClick={closeMenu} aria-label="Close menu" className="-mr-2 p-2">
             <X size={20} strokeWidth={1.25} />
@@ -140,13 +140,13 @@ export default function Header() {
                   className={`flex min-h-12 items-center justify-between font-serif text-[1.75rem] ${isActive(link.to) ? 'text-espresso' : 'text-espresso/80'}`}
                 >
                   {link.label}
-                  {isActive(link.to) && <span className="h-px w-8 bg-champagne" aria-hidden />}
+                  {isActive(link.to) && <span className="h-px w-8 bg-ember" aria-hidden />}
                 </Link>
               </motion.li>
             ))}
           </ul>
           {categories.length > 0 && (
-            <div className="mt-10 border-t border-champagne/40 pt-8">
+            <div className="mt-10 border-t border-ember/40 pt-8">
               <p className="label mb-4 text-espresso/70">Shop by category</p>
               <ul className="grid grid-cols-2 gap-y-3">
                 {categories.map((c) => (
@@ -160,8 +160,8 @@ export default function Header() {
             </div>
           )}
         </nav>
-        <div className="grid grid-cols-2 border-t border-champagne/40">
-          <Link to="/account" onClick={closeMenu} className="label flex min-h-14 items-center justify-center gap-2 border-r border-champagne/40">
+        <div className="grid grid-cols-2 border-t border-ember/40">
+          <Link to="/account" onClick={closeMenu} className="label flex min-h-14 items-center justify-center gap-2 border-r border-ember/40">
             <User size={16} strokeWidth={1.3} /> Account
           </Link>
           <Link to="/wishlist" onClick={closeMenu} className="label flex min-h-14 items-center justify-center gap-2">
