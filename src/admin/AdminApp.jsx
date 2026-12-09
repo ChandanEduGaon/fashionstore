@@ -30,6 +30,7 @@ function Gate() {
       <Route element={<AdminLayout />}>
         <Route index element={page(Dashboard)} />
         <Route path="products" element={page(Products)} />
+        <Route path="products/new" element={page(ProductEdit)} />
         <Route path="products/:id" element={page(ProductEdit)} />
         <Route path="orders" element={page(Orders)} />
         <Route path="orders/:id" element={page(OrderDetail)} />

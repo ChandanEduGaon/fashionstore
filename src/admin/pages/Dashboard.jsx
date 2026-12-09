@@ -148,7 +148,7 @@ export default function Dashboard() {
         title={`${greeting}${firstName ? `, ${firstName}` : ''}.`}
         description="Here’s how the store is doing."
         actions={
-          <Button variant="primary" icon={Package} onClick={() => navigate('/admin/products?new=1')}>
+          <Button variant="primary" icon={Package} onClick={() => navigate('/admin/products/new')}>
             New product
           </Button>
         }

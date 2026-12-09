@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { FileText, ImageOff, Package, Plus, Star } from 'lucide-react'
+import { Copy, FileText, ImageOff, Package, Plus, Star } from 'lucide-react'
 import { admin, bytes, count, rupees, unwrap } from '../api'
 import { productFiles, productImage } from '../model'
-import { AffixInput, Button, Card, Empty, ErrorNote, Field, Input, Modal, PageHeader, SearchInput, Select, SkeletonRows, StatusBadge, Table, Tabs, Td, Th, useFeedback, useLoad } from '../ui'
+import { Button, Card, Empty, ErrorNote, IconButton, PageHeader, SearchInput, Select, SkeletonRows, StatusBadge, Table, Tabs, Td, Th, useLoad } from '../ui'
 
 const SORTS = {
   updated: ['Recently updated', (a, b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0)],
@@ -11,61 +11,6 @@ const SORTS = {
   sold: ['Most sold', (a, b) => (b.sold ?? 0) - (a.sold ?? 0)],
   name: ['Name A–Z', (a, b) => String(a.name).localeCompare(String(b.name))],
   price: ['Price', (a, b) => (a.price ?? 0) - (b.price ?? 0)],
-}
-
-function NewProduct({ open, onClose }) {
-  const navigate = useNavigate()
-  const { toast } = useFeedback()
-  const [form, setForm] = useState({ name: '', price: '' })
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-
-  async function create(e) {
-    e?.preventDefault()
-    const price = Number(form.price)
-    if (!form.name.trim()) return setError(new Error('Give the product a name.'))
-    if (!(price >= 0) || form.price === '') return setError(new Error('Enter a price in rupees.'))
-    setBusy(true)
-    setError(null)
-    try {
-      const p = unwrap(await admin('/products', { method: 'POST', body: { name: form.name.trim(), price } }))
-      toast('Draft created. Add a cover and files, then publish.')
-      navigate(`/admin/products/${p.id}`)
-    } catch (err) {
-      setError(err)
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="New product"
-      description="It starts as a draft. You’ll add images, files and details next."
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant="primary" loading={busy} onClick={create}>
-            Create draft
-          </Button>
-        </>
-      }
-    >
-      <form onSubmit={create} className="space-y-4">
-        <Field label="Name" htmlFor="np-name">
-          <Input id="np-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="e.g. The Beginner’s Guide to Investing" autoFocus />
-        </Field>
-        <Field label="Price" htmlFor="np-price">
-          <AffixInput id="np-price" prefix="₹" inputMode="decimal" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value.replace(/[^\d.]/g, '') }))} placeholder="499" />
-        </Field>
-        <ErrorNote error={error} />
-        <button type="submit" hidden />
-      </form>
-    </Modal>
-  )
 }
 
 export default function Products() {
@@ -91,6 +36,11 @@ export default function Products() {
       .sort(SORTS[sort][1])
   }, [all, status, q, sort])
 
+  // Old links to ?new=1 open the create page.
+  useEffect(() => {
+    if (params.get('new') === '1') navigate('/admin/products/new', { replace: true })
+  }, [params, navigate])
+
   const set = (k, v) => {
     const next = new URLSearchParams(params)
     if (v && v !== 'all') next.set(k, v)
@@ -105,7 +55,7 @@ export default function Products() {
         title="Products"
         description="Ebooks, guides, templates and everything else you sell."
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => set('new', '1')}>
+          <Button variant="primary" icon={Plus} onClick={() => navigate('/admin/products/new')}>
             New product
           </Button>
         }
@@ -138,7 +88,7 @@ export default function Products() {
 
         {!loading && rows.length === 0 ? (
           all.length === 0 ? (
-            <Empty icon={Package} title="No products yet" message="Create your first product, upload its files and publish it to the store." action={<Button variant="primary" icon={Plus} onClick={() => set('new', '1')}>New product</Button>} />
+            <Empty icon={Package} title="No products yet" message="Create your first product, upload its files and publish it to the store." action={<Button variant="primary" icon={Plus} onClick={() => navigate('/admin/products/new')}>New product</Button>} />
           ) : (
             <Empty icon={Package} title="Nothing matches" message="Try another search or status." />
           )
@@ -152,10 +102,13 @@ export default function Products() {
                 <Th className="text-right">Price</Th>
                 <Th className="text-right">Sold</Th>
                 <Th className="text-right">Revenue</Th>
+                <Th className="w-12">
+                  <span className="sr-only">Actions</span>
+                </Th>
               </tr>
             </thead>
             {loading && !data ? (
-              <SkeletonRows cols={6} />
+              <SkeletonRows cols={7} />
             ) : (
               <tbody>
                 {rows.map((p) => {
@@ -196,6 +149,17 @@ export default function Products() {
                       </Td>
                       <Td className="text-right tabular-nums">{count(p.sold ?? 0)}</Td>
                       <Td className="text-right font-medium tabular-nums">{rupees(p.revenue ?? 0)}</Td>
+                      <Td className="text-right">
+                        <IconButton
+                          icon={Copy}
+                          label={`Duplicate ${p.name}`}
+                          title="Duplicate: open a new product filled in from this one"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            navigate(`/admin/products/new?from=${encodeURIComponent(p.id)}`)
+                          }}
+                        />
+                      </Td>
                     </tr>
                   )
                 })}
@@ -204,8 +168,6 @@ export default function Products() {
           </Table>
         )}
       </Card>
-
-      <NewProduct open={params.get('new') === '1'} onClose={() => set('new', null)} />
     </>
   )
 }

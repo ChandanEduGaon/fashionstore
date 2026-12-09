@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Archive, ArrowLeft, ArrowLeftRight, Download, Eye, FileText, ImagePlus, Plus, Rocket, Star, Trash2, UploadCloud, Undo2, X,
+  Archive, ArrowLeft, ArrowLeftRight, Copy, Download, Eye, FileText, ImagePlus, Plus, Rocket, Star, Trash2, UploadCloud, Undo2, X,
 } from 'lucide-react'
 import { admin, bytes, count, dateShort, fileDownloadUrl, rupees, unwrap, upload } from '../api'
 import { productFiles, productImages } from '../model'
@@ -65,10 +65,25 @@ function diff(a, b) {
 
 function TagInput({ value, onChange }) {
   const [text, setText] = useState('')
+  // Add every comma-separated part of raw as its own tag, skipping blanks and repeats.
+  const addAll = (raw) => {
+    const next = [...value]
+    for (const part of raw.split(',')) {
+      const t = part.trim()
+      if (t && !next.includes(t)) next.push(t)
+    }
+    if (next.length !== value.length) onChange(next)
+  }
   const add = (raw) => {
-    const t = raw.trim().replace(/,$/, '')
-    if (t && !value.includes(t)) onChange([...value, t])
+    addAll(raw)
     setText('')
+  }
+  // Typing or pasting "a, b, c": everything before the last comma becomes tags; the rest stays to keep typing.
+  const type = (v) => {
+    const i = v.lastIndexOf(',')
+    if (i === -1) return setText(v)
+    addAll(v.slice(0, i))
+    setText(v.slice(i + 1).trimStart())
   }
   return (
     <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-espresso/15 bg-ivory px-2 py-1.5 focus-within:border-espresso/60">
@@ -82,7 +97,14 @@ function TagInput({ value, onChange }) {
       ))}
       <input
         value={text}
-        onChange={(e) => (e.target.value.endsWith(',') ? add(e.target.value) : setText(e.target.value))}
+        onChange={(e) => type(e.target.value)}
+        onPaste={(e) => {
+          const pasted = e.clipboardData.getData('text')
+          if (!/[,\n]/.test(pasted)) return
+          // A pasted list becomes tags whole, the last part included. Newlines count as commas.
+          e.preventDefault()
+          add(text + pasted.replace(/\r?\n/g, ','))
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault()
@@ -172,36 +194,98 @@ function ProgressBar({ value }) {
 
 /* ------------------------------------------------------------------ page */
 
-export default function ProductEdit() {
+const tooBig = (kind, size) => (kind === 'image' ? (size > 15 * 1024 ** 2 ? 'Images can be up to 15 MB' : null) : size > 2 * 1024 ** 3 ? 'Files can be up to 2 GB' : null)
+
+let seq = 0
+const newKey = (prefix) => `${prefix}-${++seq}`
+
+/** A queued image as a File: picked ones as they are, ones carried over from a copy fetched from their URL. */
+async function imageFile(img) {
+  if (img.file) return img.file
+  const r = await fetch(img.url)
+  if (!r.ok) throw new Error(`Couldn’t copy ${img.name || 'the image'}`)
+  const blob = await r.blob()
+  return new File([blob], img.name || 'image', { type: blob.type })
+}
+
+/**
+ * /admin/products/new: a product that exists only in this page until it is saved
+ * (?from=<id> starts it as a copy of that product: nothing is written until Save).
+ * /admin/products/:id: edit a saved product.
+ */
+export default function ProductPage() {
   const { id } = useParams()
+  const [params] = useSearchParams()
+  const from = id ? null : params.get('from')
+  // A fresh page per product, so nothing typed on one carries into the next.
+  return <ProductEditor key={id ? `edit:${id}` : `new:${from || ''}`} id={id} from={from} />
+}
+
+function ProductEditor({ id, from }) {
+  const isNew = !id
   const navigate = useNavigate()
   const { toast, confirm } = useFeedback()
-  const { data, error, loading, setData, reload } = useLoad((signal) => admin(`/products/${encodeURIComponent(id)}`, { signal }).then(unwrap), [id])
+  const { data, error, loading, setData, reload } = useLoad(
+    (signal) => (id || from ? admin(`/products/${encodeURIComponent(id || from)}`, { signal }).then(unwrap) : Promise.resolve(null)),
+    [id, from],
+  )
   const cats = useLoad(() => fetchCategories().catch(() => []), [])
 
   const [form, setForm] = useState(null)
   const [saving, setSaving] = useState(false)
-  const [busy, setBusy] = useState(null) // 'status' | 'delete' | image name | file id
+  const [busy, setBusy] = useState(null) // 'status' | 'delete' | 'draft' | 'publish' | 'images' | image name | file id
   const [uploads, setUploads] = useState([]) // { key, name, size, progress, error, kind }
-  const base = useMemo(() => (data ? toForm(data) : null), [data])
-
+  // New products only: images and files held in the page until Save.
+  const [draftImgs, setDraftImgs] = useState([]) // { key, name, url, alt, file? }
+  const [draftFiles, setDraftFiles] = useState([]) // { key, name, size, file }
+  const [progress, setProgress] = useState({}) // key → 0..1, or an error message
+  const objectUrls = useRef(new Set())
   useEffect(() => {
-    if (base) setForm(base)
-  }, [base])
+    const urls = objectUrls.current
+    return () => urls.forEach((u) => URL.revokeObjectURL(u))
+  }, [])
+
+  const master = isNew ? data : null
+  const newReady = isNew && !loading && !error
+  const base = useMemo(() => (isNew ? (newReady ? toForm(data ? { ...data, slug: '' } : {}) : null) : data ? toForm(data) : null), [isNew, newReady, data])
+
+  // Keep the form in step with the server copy. An upload, reorder or delete returns the
+  // whole product: take its values, but keep what has been typed and not saved yet.
+  const prevBase = useRef(null)
+  const replaceNext = useRef(false)
+  useEffect(() => {
+    if (!base) return
+    const old = prevBase.current
+    prevBase.current = base
+    if (!old || replaceNext.current) {
+      replaceNext.current = false
+      setForm(base)
+      if (!old && isNew && data) setDraftImgs(productImages(data).map((img) => ({ key: newKey('img'), name: img.name, url: img.url, alt: img.alt })))
+      return
+    }
+    setForm((f) => {
+      if (!f) return base
+      const next = { ...base }
+      for (const k of Object.keys(base)) if (JSON.stringify(f[k]) !== JSON.stringify(old[k])) next[k] = f[k]
+      return next
+    })
+  }, [base, isNew, data])
 
   const changes = useMemo(() => (form && base ? diff(toBody(base), toBody(form)) : {}), [form, base])
   const dirty = Object.keys(changes).length > 0
+  const uploading = uploads.some((u) => !u.error)
+  const unsaved = isNew ? dirty || draftFiles.length > 0 || draftImgs.some((i) => i.file) : dirty || uploading
 
-  // Warn before leaving with unsaved changes.
+  // Warn before leaving with unsaved changes or an upload running.
   useEffect(() => {
-    if (!dirty) return
+    if (!unsaved) return
     const h = (e) => {
       e.preventDefault()
       e.returnValue = ''
     }
     window.addEventListener('beforeunload', h)
     return () => window.removeEventListener('beforeunload', h)
-  }, [dirty])
+  }, [unsaved])
 
   if (loading && !data) return <Spinner />
   if (error && !data)
@@ -215,13 +299,20 @@ export default function ProductEdit() {
     )
   if (!form) return <Spinner />
 
-  const p = data
+  const p = isNew ? { status: 'draft', images: [], files: [] } : data
   const images = productImages(p)
   const files = productFiles(p)
+  const shownImages = isNew ? draftImgs : images.map((img) => ({ ...img, key: img.name }))
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e?.target ? e.target.value : e }))
   const apply = (r) => {
     const next = unwrap(r)
     if (next && typeof next === 'object' && next.id) setData(next)
+  }
+  const creating = busy === 'draft' || busy === 'publish'
+
+  function duplicate() {
+    if (dirty) return toast('Save or discard your changes first, then duplicate.', 'error')
+    navigate(`/admin/products/new?from=${encodeURIComponent(p.id)}`)
   }
 
   async function save() {
@@ -229,9 +320,11 @@ export default function ProductEdit() {
     if (form.price === '' || Number(form.price) < 0) return toast('Enter a valid price.', 'error')
     setSaving(true)
     try {
+      replaceNext.current = true
       apply(await admin(`/products/${p.id}`, { method: 'PATCH', body: changes }))
       toast('Changes saved')
     } catch (err) {
+      replaceNext.current = false
       toast(err.message, 'error')
     } finally {
       setSaving(false)
@@ -242,13 +335,68 @@ export default function ProductEdit() {
     if (status === 'published' && !files.length) return toast('Upload at least one file before publishing.', 'error')
     setBusy('status')
     try {
+      replaceNext.current = true
       apply(await admin(`/products/${p.id}`, { method: 'PATCH', body: { ...changes, status } }))
       toast(status === 'published' ? 'Published. It’s live in the store.' : status === 'archived' ? 'Archived. Buyers keep their access.' : 'Moved back to drafts')
     } catch (err) {
+      replaceNext.current = false
       toast(err.message, 'error')
     } finally {
       setBusy(null)
     }
+  }
+
+  /* New product: create it, then add details, images and files, then publish if asked. */
+  async function create(publish) {
+    if (!form.name.trim()) return toast('The product needs a name.', 'error')
+    if (form.price === '' || Number(form.price) < 0) return toast('Enter a valid price.', 'error')
+    if (publish && !draftFiles.length) return toast('Add at least one file before publishing.', 'error')
+    setBusy(publish ? 'publish' : 'draft')
+    setProgress({})
+    let pid
+    try {
+      pid = unwrap(await admin('/products', { method: 'POST', body: { name: form.name.trim(), price: Number(form.price) } })).id
+    } catch (err) {
+      setBusy(null)
+      return toast(err.message, 'error')
+    }
+    const problems = []
+    const mark = (k, v) => setProgress((m) => ({ ...m, [k]: v }))
+    try {
+      await admin(`/products/${pid}`, { method: 'PATCH', body: toBody(form) })
+    } catch (err) {
+      problems.push(`the details weren’t saved (${err.message})`)
+    }
+    for (const img of draftImgs) {
+      try {
+        await upload(`/products/${pid}/images`, await imageFile(img), { onProgress: (v) => mark(img.key, v) })
+        mark(img.key, 1)
+      } catch (err) {
+        mark(img.key, err.message)
+        problems.push(`${img.name || 'an image'} wasn’t added`)
+      }
+    }
+    for (const f of draftFiles) {
+      try {
+        await upload(`/products/${pid}/files`, f.file, { fileNameHeader: true, onProgress: (v) => mark(f.key, v) })
+        mark(f.key, 1)
+      } catch (err) {
+        mark(f.key, err.message)
+        problems.push(`${f.name} wasn’t uploaded`)
+      }
+    }
+    let published = false
+    if (publish && !problems.length) {
+      try {
+        await admin(`/products/${pid}`, { method: 'PATCH', body: { status: 'published' } })
+        published = true
+      } catch (err) {
+        problems.push(`it wasn’t published (${err.message})`)
+      }
+    }
+    if (problems.length) toast(`Saved as a draft, but ${problems.join('; ')}. You can fix it here.`, 'error')
+    else toast(published ? 'Published. It’s live in the store.' : 'Draft saved. Publish it when it’s ready.')
+    navigate(`/admin/products/${encodeURIComponent(pid)}`, { replace: true })
   }
 
   async function remove() {
@@ -276,14 +424,36 @@ export default function ProductEdit() {
     }
   }
 
+  /* New product: hold picked images and files in the page. */
+  function queue(list, kind) {
+    const ok = []
+    for (const f of list) {
+      const err = tooBig(kind, f.size)
+      if (err) toast(`${f.name}: ${err}`, 'error')
+      else ok.push(f)
+    }
+    if (!ok.length) return
+    if (kind === 'image') {
+      const items = ok.map((file) => {
+        const url = URL.createObjectURL(file)
+        objectUrls.current.add(url)
+        return { key: newKey('img'), name: file.name, url, alt: '', file }
+      })
+      setDraftImgs((l) => [...l, ...items])
+    } else {
+      const items = ok.map((file) => ({ key: newKey('file'), name: file.name, size: file.size, file }))
+      setDraftFiles((l) => [...l, ...items])
+    }
+  }
+
   /* uploads: one at a time, each with its own progress row */
   async function runUploads(list, kind) {
     const items = list.map((f) => ({ key: `${kind}:${f.name}:${f.size}:${Math.random()}`, name: f.name, size: f.size, progress: 0, error: null, kind, file: f }))
     setUploads((u) => [...u, ...items])
     for (const it of items) {
-      const tooBig = kind === 'image' ? it.size > 15 * 1024 ** 2 : it.size > 2 * 1024 ** 3
-      if (tooBig) {
-        setUploads((u) => u.map((x) => (x.key === it.key ? { ...x, error: kind === 'image' ? 'Images can be up to 15 MB' : 'Files can be up to 2 GB' } : x)))
+      const err = tooBig(kind, it.size)
+      if (err) {
+        setUploads((u) => u.map((x) => (x.key === it.key ? { ...x, error: err } : x)))
         continue
       }
       try {
@@ -321,6 +491,20 @@ export default function ProductEdit() {
     }
   }
 
+  /* Image actions for either mode: on a saved product the keys are image names. */
+  function orderImages(keys) {
+    if (isNew) setDraftImgs((l) => keys.map((k) => l.find((x) => x.key === k)).filter(Boolean))
+    else reorder(keys)
+  }
+  function dropImage(img) {
+    if (!isNew) return deleteImage(img.name)
+    setDraftImgs((l) => l.filter((x) => x.key !== img.key))
+    if (img.file) {
+      URL.revokeObjectURL(img.url)
+      objectUrls.current.delete(img.url)
+    }
+  }
+
   async function deleteFile(f) {
     const ok = await confirm({
       title: `Delete ${f.name}?`,
@@ -341,9 +525,10 @@ export default function ProductEdit() {
 
   const imgUploads = uploads.filter((u) => u.kind === 'image')
   const fileUploads = uploads.filter((u) => u.kind === 'file')
-  const totalSize = files.reduce((n, f) => n + (Number(f.size) || 0), 0)
+  const fileCount = isNew ? draftFiles.length : files.length
+  const totalSize = (isNew ? draftFiles : files).reduce((n, f) => n + (Number(f.size) || 0), 0)
   const discount = Number(form.original_price) > Number(form.price) && Number(form.price) >= 0 ? Math.round((1 - Number(form.price) / Number(form.original_price)) * 100) : null
-  const categoryOptions = [...new Set([...(cats.data || []).map((c) => c.name), p.category].filter(Boolean))]
+  const categoryOptions = [...new Set([...(cats.data || []).map((c) => c.name), (isNew ? master : p)?.category].filter(Boolean))]
 
   return (
     <div className="pb-24">
@@ -354,29 +539,50 @@ export default function ProductEdit() {
           </Link>
         }
         eyebrow={
-          <span className="inline-flex items-center gap-2">
-            <StatusBadge status={p.status} />
-            {p.featured && (
-              <Badge tone="gold">
-                <Star size={10} className="fill-current" aria-hidden /> Featured
-              </Badge>
-            )}
-          </span>
+          isNew ? (
+            <span className="inline-flex items-center gap-2">
+              <Badge tone="outline">Not saved yet</Badge>
+              {master && <span className="text-xs text-espresso/55">Copy of {master.name}</span>}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-2">
+              <StatusBadge status={p.status} />
+              {p.featured && (
+                <Badge tone="gold">
+                  <Star size={10} className="fill-current" aria-hidden /> Featured
+                </Badge>
+              )}
+            </span>
+          )
         }
-        title={form.name || 'Untitled product'}
+        title={form.name || (isNew ? 'New product' : 'Untitled product')}
         actions={
-          <>
-            {p.status === 'published' && (
-              <Button icon={Eye} onClick={() => window.open(`/product/${encodeURIComponent(p.id)}`, '_blank', 'noopener')}>
-                View in store
+          isNew ? (
+            <>
+              <Button loading={busy === 'draft'} disabled={!!busy} onClick={() => create(false)}>
+                Save as draft
               </Button>
-            )}
-            {p.status !== 'published' && (
-              <Button variant="primary" icon={Rocket} loading={busy === 'status'} onClick={() => setStatus('published')} disabled={!files.length} title={files.length ? undefined : 'Upload a file first'}>
-                {dirty ? 'Save & publish' : 'Publish'}
+              <Button variant="primary" icon={Rocket} loading={busy === 'publish'} disabled={!!busy || !draftFiles.length} title={draftFiles.length ? undefined : 'Add a file first'} onClick={() => create(true)}>
+                Publish
               </Button>
-            )}
-          </>
+            </>
+          ) : (
+            <>
+              <Button icon={Copy} onClick={duplicate} title="Open a new product filled in from this one">
+                Duplicate
+              </Button>
+              {p.status === 'published' && (
+                <Button icon={Eye} onClick={() => window.open(`/product/${encodeURIComponent(p.id)}`, '_blank', 'noopener')}>
+                  View in store
+                </Button>
+              )}
+              {p.status !== 'published' && (
+                <Button variant="primary" icon={Rocket} loading={busy === 'status'} onClick={() => setStatus('published')} disabled={!files.length} title={files.length ? undefined : 'Upload a file first'}>
+                  {dirty ? 'Save & publish' : 'Publish'}
+                </Button>
+              )}
+            </>
+          )
         }
       />
 
@@ -386,7 +592,7 @@ export default function ProductEdit() {
           <Card title="Details">
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Name" htmlFor="f-name" className="sm:col-span-2">
-                <Input id="f-name" value={form.name} onChange={set('name')} />
+                <Input id="f-name" value={form.name} onChange={set('name')} autoFocus={isNew && !master} />
               </Field>
               <Field label="Author or brand" htmlFor="f-brand" optional>
                 <Input id="f-brand" value={form.brand} onChange={set('brand')} placeholder="Shown above the title" />
@@ -411,48 +617,81 @@ export default function ProductEdit() {
             </div>
           </Card>
 
-          <Card title="Images" description="The first image is the cover. JPEG, PNG, WebP, GIF or AVIF up to 15 MB, saved as WebP.">
-            {images.length > 0 && (
+          <Card
+            title="Images"
+            description={
+              isNew && draftImgs.some((i) => !i.file)
+                ? 'The first image is the cover. Images from the original are copied when you save; remove or add any.'
+                : 'The first image is the cover. JPEG, PNG, WebP, GIF or AVIF up to 15 MB, saved as WebP.'
+            }
+          >
+            {shownImages.length > 0 && (
               <ul className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 <AnimatePresence initial={false}>
-                  {images.map((img, i) => (
-                    <motion.li key={img.name} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="group relative overflow-hidden rounded-lg border border-espresso/10 bg-espresso/[0.04]">
-                      <img src={img.url} alt={img.alt || ''} className={cx('aspect-[3/4] w-full object-cover', busy === img.name && 'opacity-40')} />
-                      {i === 0 && <span className="label absolute top-2 left-2 rounded-full bg-espresso px-2 py-0.5 text-[0.5625rem] text-ivory">Cover</span>}
-                      <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-espresso/70 to-transparent p-2 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-                        <div className="flex gap-1">
-                          {i > 0 && (
-                            <button type="button" onClick={() => reorder([img.name, ...images.filter((x) => x.name !== img.name).map((x) => x.name)])} disabled={busy === 'images'} className="rounded-md bg-ivory/90 px-2 py-1 text-[0.6875rem] font-medium">
-                              Make cover
+                  {shownImages.map((img, i) => {
+                    const pr = progress[img.key]
+                    return (
+                      <motion.li key={img.key} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="group relative overflow-hidden rounded-lg border border-espresso/10 bg-espresso/[0.04]">
+                        <img src={img.url} alt={img.alt || ''} className={cx('aspect-[3/4] w-full object-cover', (busy === img.key || (typeof pr === 'number' && pr < 1)) && 'opacity-40')} />
+                        {i === 0 && <span className="label absolute top-2 left-2 rounded-full bg-espresso px-2 py-0.5 text-[0.5625rem] text-ivory">Cover</span>}
+                        {pr !== undefined && (
+                          <div className="absolute inset-x-2 bottom-2">
+                            {typeof pr === 'string' ? (
+                              <p className="rounded-md bg-ivory/95 px-2 py-1 text-[0.6875rem] font-medium" role="alert">
+                                {pr}
+                              </p>
+                            ) : (
+                              <ProgressBar value={pr} />
+                            )}
+                          </div>
+                        )}
+                        {!creating && (
+                          <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-espresso/70 to-transparent p-2 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+                            <div className="flex gap-1">
+                              {i > 0 && (
+                                <button type="button" onClick={() => orderImages([img.key, ...shownImages.filter((x) => x.key !== img.key).map((x) => x.key)])} disabled={busy === 'images'} className="rounded-md bg-ivory/90 px-2 py-1 text-[0.6875rem] font-medium">
+                                  Make cover
+                                </button>
+                              )}
+                              {i > 0 && (
+                                <button
+                                  type="button"
+                                  aria-label="Move left"
+                                  title="Move left"
+                                  disabled={busy === 'images'}
+                                  onClick={() => {
+                                    const keys = shownImages.map((x) => x.key)
+                                    ;[keys[i - 1], keys[i]] = [keys[i], keys[i - 1]]
+                                    orderImages(keys)
+                                  }}
+                                  className="rounded-md bg-ivory/90 p-1.5"
+                                >
+                                  <ArrowLeftRight size={12} />
+                                </button>
+                              )}
+                            </div>
+                            <button type="button" aria-label="Remove image" title="Remove image" onClick={() => dropImage(img)} disabled={busy === img.key} className="rounded-md bg-ivory/90 p-1.5">
+                              <Trash2 size={12} />
                             </button>
-                          )}
-                          {i > 0 && (
-                            <button
-                              type="button"
-                              aria-label="Move left"
-                              title="Move left"
-                              disabled={busy === 'images'}
-                              onClick={() => {
-                                const names = images.map((x) => x.name)
-                                ;[names[i - 1], names[i]] = [names[i], names[i - 1]]
-                                reorder(names)
-                              }}
-                              className="rounded-md bg-ivory/90 p-1.5"
-                            >
-                              <ArrowLeftRight size={12} />
-                            </button>
-                          )}
-                        </div>
-                        <button type="button" aria-label="Delete image" title="Delete image" onClick={() => deleteImage(img.name)} disabled={busy === img.name} className="rounded-md bg-ivory/90 p-1.5">
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    </motion.li>
-                  ))}
+                          </div>
+                        )}
+                      </motion.li>
+                    )
+                  })}
                 </AnimatePresence>
               </ul>
             )}
-            <DropZone accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple onFiles={(l) => runUploads(l, 'image')} icon={ImagePlus} title={images.length ? 'Add more images' : 'Add a cover image'} hint="Drag images here or click to choose" compact={images.length > 0} />
+            {!creating && (
+              <DropZone
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                multiple
+                onFiles={(l) => (isNew ? queue(l, 'image') : runUploads(l, 'image'))}
+                icon={ImagePlus}
+                title={shownImages.length ? 'Add more images' : 'Add a cover image'}
+                hint="Drag images here or click to choose"
+                compact={shownImages.length > 0}
+              />
+            )}
             {imgUploads.length > 0 && (
               <ul className="mt-4 space-y-3">
                 {imgUploads.map((u) => (
@@ -474,8 +713,12 @@ export default function ProductEdit() {
             )}
           </Card>
 
-          <Card title="Files buyers download" description="Up to 2 GB each, stored encrypted. Buyers get every file listed here." action={files.length > 0 && <span className="text-xs text-espresso/55 tabular-nums">{files.length} · {bytes(totalSize)}</span>}>
-            {files.length > 0 && (
+          <Card
+            title="Files buyers download"
+            description={isNew && master ? 'Files aren’t copied: add this version’s files. Up to 2 GB each, stored encrypted.' : 'Up to 2 GB each, stored encrypted. Buyers get every file listed here.'}
+            action={fileCount > 0 && <span className="text-xs text-espresso/55 tabular-nums">{fileCount} · {bytes(totalSize)}</span>}
+          >
+            {!isNew && files.length > 0 && (
               <ul className="mb-5 divide-y divide-espresso/[0.07] rounded-lg border border-espresso/10">
                 {files.map((f) => (
                   <li key={f.id} className={cx('flex items-center gap-3 px-4 py-3', busy === f.id && 'opacity-50')}>
@@ -495,7 +738,45 @@ export default function ProductEdit() {
                 ))}
               </ul>
             )}
-            <DropZone multiple onFiles={(l) => runUploads(l, 'file')} icon={UploadCloud} title={files.length ? 'Upload more files' : 'Upload the product files'} hint="PDF, EPUB, ZIP or any other file. Drag here or click to choose." compact={files.length > 0} />
+            {isNew && draftFiles.length > 0 && (
+              <ul className="mb-5 divide-y divide-espresso/[0.07] rounded-lg border border-espresso/10">
+                {draftFiles.map((f) => {
+                  const pr = progress[f.key]
+                  return (
+                    <li key={f.key} className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-espresso text-[0.625rem] font-semibold tracking-wide text-champagne">{(f.name.includes('.') ? f.name.split('.').pop() : 'FILE').toUpperCase().slice(0, 4)}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{f.name}</p>
+                          <p className="text-xs text-espresso/50">{typeof pr === 'number' ? `${bytes(f.size * pr)} of ${bytes(f.size)}` : `${bytes(f.size)} · uploads when you save`}</p>
+                        </div>
+                        {!creating && <IconButton icon={X} label={`Remove ${f.name}`} onClick={() => setDraftFiles((l) => l.filter((x) => x.key !== f.key))} />}
+                      </div>
+                      {typeof pr === 'number' && (
+                        <div className="mt-2">
+                          <ProgressBar value={pr} />
+                        </div>
+                      )}
+                      {typeof pr === 'string' && (
+                        <p className="mt-2 text-xs font-medium" role="alert">
+                          {pr}
+                        </p>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            {!creating && (
+              <DropZone
+                multiple
+                onFiles={(l) => (isNew ? queue(l, 'file') : runUploads(l, 'file'))}
+                icon={UploadCloud}
+                title={fileCount ? 'Add more files' : 'Add the product files'}
+                hint="PDF, EPUB, ZIP or any other file. Drag here or click to choose."
+                compact={fileCount > 0}
+              />
+            )}
             {fileUploads.length > 0 && (
               <ul className="mt-4 space-y-3">
                 {fileUploads.map((u) => (
@@ -563,63 +844,79 @@ export default function ProductEdit() {
             </div>
           </Card>
 
-          <Card title="Performance">
-            <dl className="grid grid-cols-2 gap-4">
-              <div>
-                <dt className="text-xs text-espresso/55">Sold</dt>
-                <dd className="mt-1 font-serif text-3xl tabular-nums">{count(p.sold ?? 0)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-espresso/55">Revenue</dt>
-                <dd className="mt-1 font-serif text-3xl tabular-nums">{rupees(p.revenue ?? 0)}</dd>
-              </div>
-            </dl>
-          </Card>
+          {!isNew && (
+            <Card title="Performance">
+              <dl className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-xs text-espresso/55">Sold</dt>
+                  <dd className="mt-1 font-serif text-3xl tabular-nums">{count(p.sold ?? 0)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-espresso/55">Revenue</dt>
+                  <dd className="mt-1 font-serif text-3xl tabular-nums">{rupees(p.revenue ?? 0)}</dd>
+                </div>
+              </dl>
+            </Card>
+          )}
 
-          <Card title="Status">
-            <div className="space-y-2">
-              {p.status === 'published' && (
-                <Button className="w-full" icon={Undo2} loading={busy === 'status'} onClick={() => setStatus('draft')}>
-                  Unpublish (move to drafts)
+          {!isNew && (
+            <Card title="Status">
+              <div className="space-y-2">
+                {p.status === 'published' && (
+                  <Button className="w-full" icon={Undo2} loading={busy === 'status'} onClick={() => setStatus('draft')}>
+                    Unpublish (move to drafts)
+                  </Button>
+                )}
+                {p.status === 'archived' && (
+                  <Button className="w-full" icon={Undo2} loading={busy === 'status'} onClick={() => setStatus('draft')}>
+                    Restore to drafts
+                  </Button>
+                )}
+                {p.status !== 'archived' && (
+                  <Button className="w-full" icon={Archive} loading={busy === 'status'} onClick={() => setStatus('archived')}>
+                    Archive
+                  </Button>
+                )}
+                <Button className="w-full" variant="danger" icon={Trash2} loading={busy === 'delete'} onClick={remove}>
+                  Delete product
                 </Button>
-              )}
-              {p.status === 'archived' && (
-                <Button className="w-full" icon={Undo2} loading={busy === 'status'} onClick={() => setStatus('draft')}>
-                  Restore to drafts
-                </Button>
-              )}
-              {p.status !== 'archived' && (
-                <Button className="w-full" icon={Archive} loading={busy === 'status'} onClick={() => setStatus('archived')}>
-                  Archive
-                </Button>
-              )}
-              <Button className="w-full" variant="danger" icon={Trash2} loading={busy === 'delete'} onClick={remove}>
-                Delete product
-              </Button>
-              {!files.length && <p className="pt-1 text-xs text-espresso/55">Publishing needs at least one file.</p>}
-            </div>
-          </Card>
+                {!files.length && <p className="pt-1 text-xs text-espresso/55">Publishing needs at least one file.</p>}
+              </div>
+            </Card>
+          )}
         </div>
       </div>
 
-      {/* Unsaved changes bar */}
+      {/* New product: a save bar that stays put. Saved product: the unsaved-changes bar. */}
       <AnimatePresence>
-        {dirty && (
+        {(isNew || dirty) && (
           <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="fixed inset-x-0 bottom-0 z-40 p-3 lg:left-64 lg:p-5">
             <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 rounded-xl bg-espresso px-4 py-3 text-ivory shadow-2xl sm:px-5">
               <p className="flex items-center gap-2.5 text-sm">
                 <span className="h-2 w-2 rounded-full bg-champagne" aria-hidden />
-                Unsaved changes
+                {isNew ? (creating ? 'Saving and uploading…' : draftFiles.length ? 'Not saved yet' : 'Not saved yet. Add a file to publish.') : 'Unsaved changes'}
               </p>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => setForm(base)} className="h-9 rounded-lg px-4 text-sm text-ivory/75 hover:bg-ivory/10 hover:text-ivory">
-                  Discard
-                </button>
-                <button type="button" onClick={save} disabled={saving} className="inline-flex h-9 items-center gap-2 rounded-lg bg-champagne px-5 text-sm font-medium text-espresso hover:bg-champagne/90 disabled:opacity-50">
-                  {saving && <FileText size={14} className="animate-pulse" aria-hidden />}
-                  {saving ? 'Saving…' : 'Save changes'}
-                </button>
-              </div>
+              {isNew ? (
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => create(false)} disabled={!!busy} className="h-9 rounded-lg px-4 text-sm text-ivory/75 hover:bg-ivory/10 hover:text-ivory disabled:opacity-50">
+                    {busy === 'draft' ? 'Saving…' : 'Save as draft'}
+                  </button>
+                  <button type="button" onClick={() => create(true)} disabled={!!busy || !draftFiles.length} className="inline-flex h-9 items-center gap-2 rounded-lg bg-champagne px-5 text-sm font-medium text-espresso hover:bg-champagne/90 disabled:opacity-50">
+                    <Rocket size={14} aria-hidden />
+                    {busy === 'publish' ? 'Publishing…' : 'Publish'}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setForm(base)} className="h-9 rounded-lg px-4 text-sm text-ivory/75 hover:bg-ivory/10 hover:text-ivory">
+                    Discard
+                  </button>
+                  <button type="button" onClick={save} disabled={saving} className="inline-flex h-9 items-center gap-2 rounded-lg bg-champagne px-5 text-sm font-medium text-espresso hover:bg-champagne/90 disabled:opacity-50">
+                    {saving && <FileText size={14} className="animate-pulse" aria-hidden />}
+                    {saving ? 'Saving…' : 'Save changes'}
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
